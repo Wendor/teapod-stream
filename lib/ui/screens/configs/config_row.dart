@@ -106,7 +106,8 @@ class _ConfigRow extends StatelessWidget {
                     ),
                   ),
                   if (pinned) ...[Text('★', style: AppTheme.mono(size: 10, color: t.accent)), const SizedBox(width: 6)],
-                  if (ping != null) Text('${ping}ms', style: AppTheme.mono(size: 11, color: t.accent)),
+                  if (ping != null)
+                    Text('$ping ${context.l10n.unitMs}', style: AppTheme.mono(size: 11, color: t.accent)),
                   trailing,
                 ],
               ),

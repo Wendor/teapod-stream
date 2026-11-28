@@ -194,7 +194,7 @@ class _GeoSourceSheetState extends State<_GeoSourceSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('GEO.DATA // SOURCE', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+          Text(context.l10n.geoSourceTitle, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
           const SizedBox(height: 16),
           // The presets' 48 dp tap targets space the runs.
           Wrap(
@@ -249,7 +249,7 @@ class _GeoSourceSheetState extends State<_GeoSourceSheet> {
           ),
           if (currentName == GeoPresets.custom) ...[
             const SizedBox(height: 16),
-            Text('GEOIP URL', style: AppTheme.mono(size: 9, color: t.textMuted, letterSpacing: 1)),
+            Text(context.l10n.geoGeoipUrl, style: AppTheme.mono(size: 9, color: t.textMuted, letterSpacing: 1)),
             const SizedBox(height: 6),
             TextField(
               controller: _geoipCtrl,
@@ -271,7 +271,7 @@ class _GeoSourceSheetState extends State<_GeoSourceSheet> {
               onChanged: (v) => setState(() => _geoipUrl = v.trim()),
             ),
             const SizedBox(height: 12),
-            Text('GEOSITE URL', style: AppTheme.mono(size: 9, color: t.textMuted, letterSpacing: 1)),
+            Text(context.l10n.geoGeositeUrl, style: AppTheme.mono(size: 9, color: t.textMuted, letterSpacing: 1)),
             const SizedBox(height: 6),
             TextField(
               controller: _geositeCtrl,

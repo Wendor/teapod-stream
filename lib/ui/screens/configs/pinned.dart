@@ -80,14 +80,11 @@ class _PinnedGroup extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '[pinned]',
+                      context.l10n.configsPinnedGroup,
                       style: AppTheme.sans(size: 13, weight: FontWeight.w500, color: t.text),
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      'cnt=${pins.length} · ${context.l10n.configsPinned}',
-                      style: AppTheme.mono(size: 10, color: t.textMuted),
-                    ),
+                    Text(context.l10n.configsCount(pins.length), style: AppTheme.mono(size: 10, color: t.textMuted)),
                   ],
                 ),
               ),
@@ -158,7 +155,7 @@ class _LostPinRow extends StatelessWidget {
                 decoration: BoxDecoration(border: Border.all(color: t.lineSoft)),
                 constraints: const BoxConstraints(minWidth: 44),
                 child: Text(
-                  'LOST',
+                  context.l10n.configsPinLost,
                   textAlign: TextAlign.center,
                   style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                 ),

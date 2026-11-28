@@ -1,40 +1,5 @@
 part of 'routing_screen.dart';
 
-class _SectionHeader extends StatelessWidget {
-  final TeapodTokens t;
-  final String addr;
-  final String label;
-  const _SectionHeader({required this.t, required this.addr, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: t.lineSoft)),
-      ),
-      child: Row(
-        children: [
-          Text(addr, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-          const SizedBox(width: 8),
-          Text('·', style: AppTheme.mono(size: 10, color: t.textMuted)),
-          const SizedBox(width: 8),
-          Text(label.toUpperCase(), style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '—' * 16,
-              style: AppTheme.mono(size: 10, color: t.textMuted),
-              overflow: TextOverflow.clip,
-              maxLines: 1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── Mode selector ─────────────────────────────────────────────────
 
 class _ModeSelector extends StatelessWidget {
@@ -49,69 +14,85 @@ class _ModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final opts = [
-      (RoutingDirection.global, 'FULL', l.routingModeAll),
-      (RoutingDirection.bypass, 'BYPASS', l.routingModeRules),
-      (RoutingDirection.onlySelected, 'ONLY', l.routingModeMatch),
+      (RoutingDirection.global, l.routingModeAllTitle, l.routingModeAll),
+      (RoutingDirection.bypass, l.routingModeBypassTitle, l.routingModeRules),
+      (RoutingDirection.onlySelected, l.routingModeOnlyTitle, l.routingModeMatch),
     ];
+    final example = switch (routing.direction) {
+      RoutingDirection.global => l.routingModeAllExample,
+      RoutingDirection.bypass => l.routingModeBypassExample,
+      RoutingDirection.onlySelected => l.routingModeOnlyExample,
+    };
 
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: t.line)),
       ),
-      child: Container(
-        decoration: BoxDecoration(border: Border.all(color: t.line)),
-        child: Row(
-          children: opts.asMap().entries.map((e) {
-            final idx = e.key;
-            final (dir, lab, sub) = e.value;
-            final active = routing.direction == dir;
-            return Expanded(
-              child: Semantics(
-                button: true,
-                selected: active,
-                child: Pressable(
-                  onTap: locked ? null : () => onUpdate(SettingFields.routingDirection, (_) => dir),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: active ? t.accentSoft : Colors.transparent,
-                      border: Border(right: idx < opts.length - 1 ? BorderSide(color: t.line) : BorderSide.none),
-                    ),
-                    child: Stack(
-                      children: [
-                        if (active) ...[
-                          Positioned(top: -1, left: -1, child: _NotchTick(color: t.accent, topLeft: true)),
-                          Positioned(bottom: -1, right: -1, child: _NotchTick(color: t.accent, topLeft: false)),
-                        ],
-                        Column(
-                          children: [
-                            Text(
-                              lab,
-                              style: AppTheme.mono(size: 12, color: active ? t.accent : t.text, letterSpacing: 1),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              sub,
-                              // textMuted is below AA on the highlight.
-                              style: AppTheme.mono(
-                                size: 9,
-                                color: active ? t.textDim : t.textMuted,
-                                letterSpacing: 0.5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            decoration: BoxDecoration(border: Border.all(color: t.line)),
+            // Equal cells when one caption wraps to two lines.
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: opts.asMap().entries.map((e) {
+                  final idx = e.key;
+                  final (dir, lab, sub) = e.value;
+                  final active = routing.direction == dir;
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: active,
+                      child: Pressable(
+                        onTap: locked ? null : () => onUpdate(SettingFields.routingDirection, (_) => dir),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                          decoration: BoxDecoration(
+                            color: active ? t.accentSoft : Colors.transparent,
+                            border: Border(right: idx < opts.length - 1 ? BorderSide(color: t.line) : BorderSide.none),
+                          ),
+                          child: Stack(
+                            children: [
+                              if (active) ...[
+                                Positioned(top: -1, left: -1, child: _NotchTick(color: t.accent, topLeft: true)),
+                                Positioned(bottom: -1, right: -1, child: _NotchTick(color: t.accent, topLeft: false)),
+                              ],
+                              Column(
+                                children: [
+                                  Text(
+                                    lab,
+                                    style: AppTheme.mono(size: 12, color: active ? t.accent : t.text, letterSpacing: 1),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    sub,
+                                    // textMuted is below AA on the highlight.
+                                    style: AppTheme.mono(
+                                      size: 9,
+                                      color: active ? t.textDim : t.textMuted,
+                                      letterSpacing: 0.5,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }).toList(),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(example, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5)),
+        ],
       ),
     );
   }
@@ -121,7 +102,10 @@ class _ModeSelector extends StatelessWidget {
 
 class _ToggleWithChips extends StatelessWidget {
   final TeapodTokens t;
-  final String subLabel;
+  final String title;
+
+  /// The technical term under [title] (`geoip`, `domain.suffix`), or null.
+  final String? subLabel;
   final int count;
   final bool enabled;
   final bool locked;
@@ -136,6 +120,7 @@ class _ToggleWithChips extends StatelessWidget {
 
   const _ToggleWithChips({
     required this.t,
+    required this.title,
     required this.subLabel,
     required this.count,
     required this.enabled,
@@ -168,16 +153,25 @@ class _ToggleWithChips extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          subLabel.toUpperCase(),
-                          style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
-                        ),
-                        const SizedBox(width: 10),
-                        Text('$count', style: AppTheme.mono(size: 10, color: t.textDim)),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(title, style: AppTheme.sans(size: 14, color: t.text)),
+                              ),
+                              const SizedBox(width: 10),
+                              Text('$count', style: AppTheme.mono(size: 10, color: t.textDim)),
+                            ],
+                          ),
+                          if (subLabel != null)
+                            Text(subLabel!, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5)),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 12),
                     SetSquareSwitch(t: t, value: enabled, onChanged: locked ? null : (v) => onToggle(v)),
                   ],
                 ),

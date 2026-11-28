@@ -54,7 +54,7 @@ class ProfilesScreen extends ConsumerWidget {
                   ),
                   profileAsync.maybeWhen(
                     data: (s) => Text(
-                      'profiles [${s.profiles.length.toString().padLeft(2, '0')}]',
+                      context.l10n.profilesCount(s.profiles.length),
                       style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                     ),
                     orElse: () => const SizedBox.shrink(),
@@ -62,11 +62,11 @@ class ProfilesScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            BreadcrumbBar(t: t, parent: 'settings', current: 'profiles'),
+            BreadcrumbBar(t: t, parent: context.l10n.tabSettings, current: context.l10n.settingsProfiles),
             HeroPanel(
               t: t,
               tagline: context.l10n.profilesTagline,
-              title: 'PROFILES',
+              title: context.l10n.profilesTitle,
               subtitle: Text(
                 context.l10n.profilesSubtitle,
                 style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
@@ -127,9 +127,9 @@ class _ProfBody extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('[profiles]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Text(context.l10n.settingsProfiles, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
               Text(
-                '${state.profiles.length.toString().padLeft(2, '0')} rows',
+                context.l10n.profilesCount(state.profiles.length),
                 style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
               ),
             ],

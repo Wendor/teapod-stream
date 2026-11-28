@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teapodstream/l10n/l10n.dart';
 import 'package:teapodstream/core/models/app_info.dart';
 import 'package:teapodstream/core/models/heartbeat_settings.dart';
 import 'package:teapodstream/core/models/routing_settings.dart';
@@ -26,6 +28,8 @@ void main() {
       expect(VpnStats.formatBytes(1536), '1.5 KB');
       expect(VpnStats.formatBytes(1024 * 1024), '1.0 MB');
       expect(VpnStats.formatBytes(3 * 1024 * 1024 * 1024), '3.00 GB');
+      expect(VpnStats.formatBytes(2 * 1024 * 1024 * 1024 * 1024), '2.00 TB');
+      expect(VpnStats.formatBytes(1536, lookupAppLocalizations(const Locale('ru'))), '1.5 КБ');
     });
 
     test('formatSpeed converts bytes to bits', () {

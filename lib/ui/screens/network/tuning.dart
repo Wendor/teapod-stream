@@ -5,7 +5,7 @@ extension _TuningSections on _NetworkSettingsScreenState {
   List<Widget> _fragmentSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x34', label: 'fragment'),
+      SetSectionHeader(t: t, label: l.networkSectionDpi),
       SetRowToggle(
         t: t,
         title: l.networkFragment,
@@ -60,7 +60,6 @@ extension _TuningSections on _NetworkSettingsScreenState {
   List<Widget> _noiseSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x35', label: 'noise'),
       SetRowToggle(
         t: t,
         title: l.networkNoise,
@@ -78,7 +77,7 @@ extension _TuningSections on _NetworkSettingsScreenState {
           locked: locked,
           onTap: () => _showEnumPicker<NoiseType>(
             context,
-            title: 'noise // type',
+            title: l.networkNoiseType,
             values: NoiseType.values,
             current: s.noise.type,
             labelOf: (v) => v.name.toUpperCase(),
@@ -122,12 +121,12 @@ extension _TuningSections on _NetworkSettingsScreenState {
   List<Widget> _muxSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x36', label: 'mux'),
+      SetSectionHeader(t: t, label: l.networkSectionMux),
       FeatureGate(
         feature: CoreFeature.mux,
         child: SetRowToggle(
           t: t,
-          title: 'Mux',
+          title: l.networkMux,
           hint: l.networkMuxHint,
           value: s.mux.enabled,
           locked: locked,
@@ -163,14 +162,14 @@ extension _TuningSections on _NetworkSettingsScreenState {
           t: t,
           title: l.networkMuxQuic,
           hint: l.networkMuxQuicHint,
-          value: s.mux.xudpProxyUDP443.name.toUpperCase(),
+          value: _xudp443Label(l, s.mux.xudpProxyUDP443),
           locked: locked,
           onTap: () => _showEnumPicker<XudpUdp443>(
             context,
-            title: 'mux // xudpProxyUDP443',
+            title: l.networkMuxQuic,
             values: XudpUdp443.values,
             current: s.mux.xudpProxyUDP443,
-            labelOf: (v) => v.name.toUpperCase(),
+            labelOf: (v) => _xudp443Label(l, v),
             onPick: (v) => _set(SettingFields.muxXudpProxyUdp443, v),
           ),
         ),

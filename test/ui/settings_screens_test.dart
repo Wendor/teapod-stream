@@ -149,7 +149,7 @@ void main() {
     testWidgets('changelog row opens the release history in the app language', (tester) async {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const SettingsScreen());
-      await _tapRow(tester, 'CHANGELOG');
+      await _tapRow(tester, 'CHANGES');
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await settle(tester);
       expect(find.byType(WhatsNewScreen), findsOneWidget);
@@ -200,7 +200,7 @@ void main() {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const NetworkSettingsScreen());
       expect(_settings(c).enableUdp, isTrue);
-      await _tapRow(tester, 'UDP');
+      await _tapRow(tester, 'UDP traffic');
       expect(_settings(c).enableUdp, isFalse);
       await _tapRow(tester, 'Block QUIC');
       expect(_settings(c).blockQuic, isTrue);
@@ -261,7 +261,7 @@ void main() {
       final c = await pumpScreen(tester, const NetworkSettingsScreen());
       c.listen(profileProvider, (_, _) {});
       await settle(tester);
-      await _tapRow(tester, 'UDP');
+      await _tapRow(tester, 'UDP traffic');
       expect(_settings(c).enableUdp, isTrue);
       await unmount(tester, c);
     });
@@ -291,7 +291,7 @@ void main() {
     testWidgets('toggles are saved; ad block is locked without geo data', (tester) async {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const RoutingScreen());
-      await _tapRow(tester, 'Kill Switch');
+      await _tapRow(tester, 'Kill switch');
       expect(_settings(c).killSwitchEnabled, isTrue);
       await _tapRow(tester, 'Russian services');
       expect(_settings(c).routing.ruServicesEnabled, isTrue);
@@ -303,11 +303,11 @@ void main() {
     testWidgets('two taps before a rebuild both land: changes apply to the current settings', (tester) async {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const RoutingScreen());
-      for (final title in ['Kill Switch', 'Russian services']) {
+      for (final title in ['Kill switch', 'Russian services']) {
         await tester.scrollUntilVisible(find.text(title), 200, scrollable: find.byType(Scrollable).first);
       }
       // No pump between the taps: both rows still hold the same rendered settings.
-      await tester.tap(find.text('Kill Switch'));
+      await tester.tap(find.text('Kill switch'));
       await tester.tap(find.text('Russian services'));
       await settle(tester);
       final stored = await storedSettings();

@@ -122,6 +122,36 @@ void main() {
     await unmount(tester, c);
   });
 
+  testWidgets('the data-usage totals wrap under the heading on a narrow screen', (tester) async {
+    const gib = 1 << 30;
+    await setUpScreenTest(
+      configs: [testConfig('1', subId: 's')],
+      subscriptions: [
+        Subscription(
+          id: 's',
+          name: 'My Sub',
+          url: 'https://sub.example/x',
+          createdAt: DateTime(2026),
+          downloadBytes: 999 * gib,
+          totalBytes: 1000 * gib,
+        ),
+      ],
+      activeId: '1', // the active config's subscription is expanded, with its banner
+    );
+    final c = await pumpScreen(tester, const ConfigsScreen(), locale: const Locale('ru'));
+    final totals = find.text('999.00 ГБ / 1000.00 ГБ');
+    final heading = find.text('израсходовано');
+    // Wide: one line, the totals at the banner's right edge (its padding is 20).
+    expect(tester.getTopLeft(totals).dy, tester.getTopLeft(heading).dy);
+    expect(tester.getTopRight(totals).dx, closeTo(tester.getSize(find.byType(ConfigsScreen)).width - 20, 1));
+    // Narrower (the test font is wider than the real one): the totals go under the heading, nothing overflows.
+    tester.view.physicalSize = const Size(460 * 2.5, 3000);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(totals).dy, greaterThan(tester.getTopLeft(heading).dy));
+    await unmount(tester, c);
+  });
+
   testWidgets('configs screen lists standalone configs and subscriptions', (tester) async {
     await setUpScreenTest(
       configs: [
@@ -132,12 +162,13 @@ void main() {
       activeId: '1',
     );
     final c = await pumpScreen(tester, const ConfigsScreen());
-    expect(find.text('total [03]'), findsOneWidget);
+    // The header counts configs: a subscription's configs are in the list already, the subscription itself is not one.
+    expect(find.text('2 configs'), findsOneWidget);
     expect(find.text('My Sub'), findsOneWidget);
     // [local] is expanded by default, subscriptions are collapsed; a tap collapses.
     expect(find.text('Server 1'), findsOneWidget);
     expect(find.text('Server 2'), findsNothing);
-    await tester.tap(find.text('[local]'));
+    await tester.tap(find.text('My configs'));
     await settle(tester);
     expect(find.text('Server 1'), findsNothing);
     await unmount(tester, c);
@@ -202,7 +233,7 @@ void main() {
   testWidgets('logs screen shows entries and the empty state', (tester) async {
     await setUpScreenTest();
     final c = await pumpScreen(tester, const LogsScreen());
-    expect(find.text('[ stream empty ]'), findsOneWidget);
+    expect(find.text('Log is empty'), findsOneWidget);
     c.read(logServiceProvider.notifier)
       ..addError('boom happened')
       ..addInfo('all good');

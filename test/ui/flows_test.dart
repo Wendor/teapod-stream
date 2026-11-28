@@ -191,7 +191,7 @@ void main() {
     final c = await pumpScreen(tester, const HomeScreen());
     await tester.tap(find.text('Server 1').first);
     await settle(tester);
-    expect(find.text('select // server'), findsOneWidget);
+    expect(find.text('CHOOSE A SERVER'), findsOneWidget);
     await tester.tap(find.text('Server 2').last);
     await settle(tester);
     expect(c.read(configProvider).value!.activeConfigId, '2');

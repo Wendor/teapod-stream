@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/connections_bundle.dart';
 import '../../../core/models/vpn_config.dart';
+import '../../../core/models/vpn_stats.dart';
 import '../../../core/models/pinned_ref.dart';
 import '../../../core/models/subscription.dart';
 import '../../../core/services/subscription_service.dart';
@@ -91,10 +92,7 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
           children: [
             _CfgHeaderStrip(
               t: t,
-              total: configStateAsync.maybeWhen(
-                data: (d) => d.configs.length + d.subscriptions.length,
-                orElse: () => 0,
-              ),
+              total: configStateAsync.maybeWhen(data: (d) => d.configs.length, orElse: () => 0),
               isPinging: ref.watch(pingProvider),
               onPing: configStateAsync.maybeWhen(
                 data: (s) => s.configs.isNotEmpty ? () => _ping(context) : null,
@@ -112,7 +110,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
               onSettings: () => _showSettingsSheet(context, t),
               onSubSettings: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const SubscriptionSettingsScreen(breadcrumbParent: 'configs')),
+                MaterialPageRoute<void>(
+                  builder: (_) => SubscriptionSettingsScreen(breadcrumbParent: context.l10n.tabConfigs),
+                ),
               ),
               onExport: configStateAsync.maybeWhen(
                 data: (s) => s.configs.isNotEmpty ? () => _exportAll(s.configs) : null,
@@ -313,7 +313,7 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'configs // display',
+                        context.l10n.configsDisplaySettings,
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                     ),
@@ -375,7 +375,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
       configs: cs.standaloneConfigs,
       subscriptions: cs.subscriptions,
     );
-    await SharePlus.instance.share(ShareParams(text: bundle.toCompactDeeplink(), subject: 'teapod configs'));
+    await SharePlus.instance.share(
+      ShareParams(text: bundle.toCompactDeeplink(), subject: context.l10n.shareConfigsSubject),
+    );
   }
 
   Future<void> _showConfigMenu(BuildContext context, WidgetRef ref, VpnConfig config) async {

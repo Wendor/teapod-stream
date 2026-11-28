@@ -66,14 +66,25 @@ class _ProfileCard extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                           // Only a frame: the row is highlighted already, a second highlight would darken the text's ground.
                           decoration: BoxDecoration(border: Border.all(color: t.accent)),
-                          child: Text('ACTIVE', style: AppTheme.mono(size: 9, color: t.accent, letterSpacing: 1)),
+                          child: Text(
+                            context.l10n.profilesActiveBadge,
+                            style: AppTheme.mono(size: 9, color: t.accent, letterSpacing: 1),
+                          ),
                         ),
                       if (profile.readonly) ...[
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(border: Border.all(color: secondary)),
-                          child: Text('RO', style: AppTheme.mono(size: 9, color: secondary, letterSpacing: 1)),
+                        // Flexible: at a large text scale the badge shortens, the name keeps its share of the row.
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(border: Border.all(color: secondary)),
+                            child: Text(
+                              context.l10n.profilesReadonly.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.mono(size: 9, color: secondary, letterSpacing: 1),
+                            ),
+                          ),
                         ),
                       ],
                     ],

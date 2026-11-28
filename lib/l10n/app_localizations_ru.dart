@@ -152,7 +152,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get configsHideGroups => 'скрыть группы';
 
   @override
-  String get configsSortByPing => 'сортировать по ping';
+  String get configsSortByPing => 'сортировать по пингу';
 
   @override
   String get configsSortMode => 'режим сортировки';
@@ -337,9 +337,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get configsNotInSub => 'нет в подписке';
 
   @override
-  String get configsPinned => 'закреплённые';
-
-  @override
   String get configsPinUnavailable => 'недоступен · нажмите чтобы открепить';
 
   @override
@@ -388,13 +385,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get routingGeoMissingHint => 'Загрузите geo-базы (раздел geo.data ниже)';
+  String get routingGeoMissingHint => 'Загрузите гео-базы (раздел «Гео-базы» ниже)';
 
   @override
   String get routingSniffHint => 'Требует снифинг (переключатель «Снифинг» выше)';
 
   @override
-  String get routingTagline => 'МАРШРУТИЗАЦИЯ · SPLIT-TUNNEL';
+  String get routingTagline => 'МАРШРУТИЗАЦИЯ · ПРИЛОЖЕНИЯ';
 
   @override
   String get routingSplitTunnel => 'Сплит-туннелирование';
@@ -412,7 +409,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get routingSniffing => 'Снифинг';
 
   @override
-  String get routingSniffingHint => 'Определять домен из TLS SNI · нужен для domain.suffix и geosite';
+  String get routingSniffingHint => 'Определять домен из TLS SNI · нужен для правил по доменным зонам и категориям';
 
   @override
   String get routingAddSuffix => 'суффикс';
@@ -526,13 +523,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get routingGeositeCustomHint => 'Категория (напр. geolocation-!cn)';
 
   @override
-  String get routingModeAll => 'весь трафик';
+  String get routingModeAll => 'через VPN';
 
   @override
-  String get routingModeRules => 'по правилам';
+  String get routingModeRules => 'совпавшее напрямую';
 
   @override
-  String get routingModeMatch => 'только match';
+  String get routingModeMatch => 'совпавшее через VPN';
 
   @override
   String get commonDone => 'ГОТОВО';
@@ -587,6 +584,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get unitMb => 'МБ';
+
+  @override
+  String get unitB => 'Б';
+
+  @override
+  String get unitKb => 'КБ';
+
+  @override
+  String get unitGb => 'ГБ';
+
+  @override
+  String get unitTb => 'ТБ';
 
   @override
   String get commonRetryUpper => 'ПОВТОР';
@@ -905,20 +914,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get networkMuxQuic => 'QUIC (UDP/443) через mux';
 
   @override
-  String get networkMuxQuicHint => 'reject — отбрасывать, allow — пускать через mux, skip — мимо mux';
+  String get networkMuxQuicHint => 'ОТБРОСИТЬ — не пускать; ЧЕРЕЗ MUX — пускать через mux; МИМО MUX — пускать мимо mux';
 
   @override
   String get networkProbeType => 'Тип проверки';
 
   @override
   String get networkProbeTypeHint =>
-      'SOCKS — HTTP-запрос через SOCKS5 в xray; XRAYDELAY — замер внутри ядра, сразу даёт задержку; PASSIVE — без активных проб, только метрики tun2socks (экономит батарею, обрыв виден лишь при реальном трафике)';
+      'SOCKS — HTTP-запрос через SOCKS5 в xray; В ЯДРЕ — замер внутри ядра, сразу даёт задержку; ПАССИВНО — без активных проб, только метрики tun2socks (экономит батарею, обрыв виден лишь при реальном трафике)';
 
   @override
   String get networkProbeTarget => 'Адрес проверки';
 
   @override
-  String get networkProbeTargetHint => 'Куда стучится проба. CUSTOM — свой URL ниже';
+  String get networkProbeTargetHint => 'Куда стучится проба. СВОЙ — свой URL ниже';
 
   @override
   String get networkFailureThreshold => 'Провалов до реакции';
@@ -928,14 +937,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get networkFailActionHint =>
-      'RECONNECT — переподключить тот же сервер; SWITCHCONFIG — уйти на самый быстрый живой конфиг';
+      'ПЕРЕПОДКЛЮЧИТЬ — переподключить тот же сервер; СМЕНИТЬ СЕРВЕР — уйти на самый быстрый живой конфиг';
 
   @override
   String get networkSwitchSource => 'Откуда брать конфиг';
 
   @override
   String get networkSwitchSourceHint =>
-      'SUBSCRIPTION — конфиги той же подписки; PINNED — закреплённые; ALL — все сохранённые. Кандидаты проверяются полноценным замером через сам протокол, не TCP-пингом';
+      'ПОДПИСКА — конфиги той же подписки; ЗАКРЕПЛЁННЫЕ — закреплённые; ВСЕ — все сохранённые. Кандидаты проверяются полноценным замером через сам протокол, не TCP-пингом';
 
   @override
   String get profilesTagline => 'УПРАВЛЕНИЕ · ПРОФИЛИ';
@@ -1029,7 +1038,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonEnable => 'Включить';
 
   @override
-  String get splitTagline => 'ПРИЛОЖЕНИЯ · SPLIT-TUNNEL';
+  String get splitTagline => 'ПРИЛОЖЕНИЯ · РАЗДЕЛЬНОЕ ТУННЕЛИРОВАНИЕ';
 
   @override
   String splitSelectedOnly(int count) {
@@ -1712,4 +1721,365 @@ class AppLocalizationsRu extends AppLocalizations {
   String settingsAccentSwatch(String hex) {
     return 'Цвет акцента $hex';
   }
+
+  @override
+  String get tabHome => 'Главная';
+
+  @override
+  String get addTitle => 'ДОБАВИТЬ';
+
+  @override
+  String get addSubscriptionWord => 'подписка';
+
+  @override
+  String get configsTitle => 'КОНФИГИ';
+
+  @override
+  String get configsSubtitle => 'подписки · свои · импорт';
+
+  @override
+  String get configsNone => 'конфигов нет';
+
+  @override
+  String get configsPingAll => 'пинг';
+
+  @override
+  String get configsLocalGroup => 'Мои конфиги';
+
+  @override
+  String get configsPinnedGroup => 'Закреплённые';
+
+  @override
+  String get configsPinLost => 'ПРОПАЛ';
+
+  @override
+  String get serverPickerTitle => 'ВЫБОР СЕРВЕРА';
+
+  @override
+  String get shareConfigsSubject => 'Конфиги Teapod';
+
+  @override
+  String get subExpiresToday => 'истекает сегодня';
+
+  @override
+  String get subTrialRenew => 'пробный период — продлите подписку';
+
+  @override
+  String get subRenew => 'ПРОДЛИТЬ';
+
+  @override
+  String get subDataUsage => 'израсходовано';
+
+  @override
+  String get homeCoreLabel => 'ядро:';
+
+  @override
+  String get homeManagedLabel => 'от сервера:';
+
+  @override
+  String get unitBitPerSec => 'бит/с';
+
+  @override
+  String get unitKbitPerSec => 'Кбит/с';
+
+  @override
+  String get unitMbitPerSec => 'Мбит/с';
+
+  @override
+  String routingRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count правила',
+      many: '$count правил',
+      few: '$count правила',
+      one: '$count правило',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routingSummary => 'ПРАВИЛ';
+
+  @override
+  String get routingActive => 'АКТИВНО';
+
+  @override
+  String get routingModeAllTitle => 'ВСЁ';
+
+  @override
+  String get routingModeBypassTitle => 'КРОМЕ';
+
+  @override
+  String get routingModeOnlyTitle => 'ТОЛЬКО';
+
+  @override
+  String get routingModeAllExample => 'напр.: все сайты и приложения → VPN';
+
+  @override
+  String get routingModeBypassExample => 'напр.: с регионом RU yandex.ru — напрямую, youtube.com — через VPN';
+
+  @override
+  String get routingModeOnlyExample => 'напр.: в списке youtube.com — он через VPN, остальное напрямую';
+
+  @override
+  String get routingSectionApps => 'Приложения';
+
+  @override
+  String get routingSectionMode => 'Режим';
+
+  @override
+  String get routingSectionRules => 'Правила';
+
+  @override
+  String get routingSectionCategories => 'Категории сайтов';
+
+  @override
+  String get routingSectionSites => 'Сайты';
+
+  @override
+  String get routingSectionExtras => 'Дополнительно';
+
+  @override
+  String get routingSectionGeoData => 'Гео-базы';
+
+  @override
+  String get routingRegionsTitle => 'Регионы';
+
+  @override
+  String get routingSuffixesTitle => 'Доменные зоны';
+
+  @override
+  String get routingCategoriesTitle => 'Категории';
+
+  @override
+  String get routingSitesTitle => 'Сайты';
+
+  @override
+  String get routingKillSwitch => 'Kill switch';
+
+  @override
+  String get geoSourceTitle => 'ИСТОЧНИК ГЕО-БАЗ';
+
+  @override
+  String get geoGeoipUrl => 'АДРЕС ФАЙЛА GEOIP';
+
+  @override
+  String get geoGeositeUrl => 'АДРЕС ФАЙЛА GEOSITE';
+
+  @override
+  String get splitTitle => 'ПРИЛОЖЕНИЯ';
+
+  @override
+  String splitCount(int count) {
+    return 'выбрано: $count';
+  }
+
+  @override
+  String get dnsSectionMode => 'Режим';
+
+  @override
+  String get dnsSectionPreset => 'Сервер';
+
+  @override
+  String get dnsSectionCustom => 'Свой сервер';
+
+  @override
+  String get dnsDirectUpper => 'НАПРЯМУЮ';
+
+  @override
+  String get logsTitle => 'ЖУРНАЛ';
+
+  @override
+  String logsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count строки',
+      many: '$count строк',
+      few: '$count строки',
+      one: '$count строка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String logsLast(String time) {
+    return 'последняя $time';
+  }
+
+  @override
+  String get logsLive => 'запись';
+
+  @override
+  String get logsPaused => 'пауза';
+
+  @override
+  String get logsFilterAll => 'ВСЕ';
+
+  @override
+  String get logsAutoScroll => 'автопрокрутка';
+
+  @override
+  String get logsScrollPaused => 'пауза — нажмите, чтобы продолжить';
+
+  @override
+  String get subsTitle => 'ПОДПИСКИ';
+
+  @override
+  String get subsSectionRefresh => 'Обновление';
+
+  @override
+  String get subsSectionIdentity => 'Идентификация';
+
+  @override
+  String get subsHwid => 'ID устройства (HWID)';
+
+  @override
+  String get settingsTitle => 'НАСТРОЙКИ';
+
+  @override
+  String get settingsTitleLocked => 'ЗАБЛОКИРОВАНО';
+
+  @override
+  String get settingsStateLocked => 'только чтение';
+
+  @override
+  String get settingsStateOpen => 'можно менять';
+
+  @override
+  String get settingsSectionDiagnostics => 'Диагностика';
+
+  @override
+  String get settingsSectionAppearance => 'Оформление';
+
+  @override
+  String get settingsSectionConnection => 'Подключение';
+
+  @override
+  String get settingsSectionNetwork => 'Сеть';
+
+  @override
+  String get settingsSectionSystem => 'Система';
+
+  @override
+  String get settingsSectionAbout => 'О приложении';
+
+  @override
+  String get settingsRandomPortShort => 'случайный';
+
+  @override
+  String get settingsVersion => 'Версия';
+
+  @override
+  String get settingsChangelog => 'Изменения';
+
+  @override
+  String get settingsLicenses => 'Лицензии';
+
+  @override
+  String get settingsLicensesValue => 'открытый код';
+
+  @override
+  String get settingsSource => 'Исходный код';
+
+  @override
+  String get updateChannelStable => 'СТАБИЛЬНЫЙ';
+
+  @override
+  String get updateChannelBeta => 'БЕТА';
+
+  @override
+  String get networkTitle => 'СЕТЬ';
+
+  @override
+  String get networkSectionSocks => 'SOCKS-прокси';
+
+  @override
+  String get networkSectionTraffic => 'Трафик';
+
+  @override
+  String get networkSectionTun => 'Интерфейс VPN';
+
+  @override
+  String get networkSectionDpi => 'Обход DPI';
+
+  @override
+  String get networkSectionMux => 'Мультиплексирование';
+
+  @override
+  String get networkSectionHeartbeat => 'Проверка соединения';
+
+  @override
+  String get networkUdp => 'UDP-трафик';
+
+  @override
+  String get networkIcmp => 'Пинг (ICMP)';
+
+  @override
+  String get networkFingerprint => 'Отпечаток TLS';
+
+  @override
+  String get networkFingerprintDefault => 'ПО УМОЛЧАНИЮ';
+
+  @override
+  String get networkMux => 'Мультиплексирование (Mux)';
+
+  @override
+  String get networkProbeInCore => 'В ЯДРЕ';
+
+  @override
+  String get networkProbePassive => 'ПАССИВНО';
+
+  @override
+  String get networkTargetCustom => 'СВОЙ';
+
+  @override
+  String get networkFailReconnect => 'ПЕРЕПОДКЛЮЧИТЬ';
+
+  @override
+  String get networkFailSwitch => 'СМЕНИТЬ СЕРВЕР';
+
+  @override
+  String get networkSourceSubscription => 'ПОДПИСКА';
+
+  @override
+  String get networkSourcePinned => 'ЗАКРЕПЛЁННЫЕ';
+
+  @override
+  String get networkSourceAll => 'ВСЕ';
+
+  @override
+  String get networkMuxQuicReject => 'ОТБРОСИТЬ';
+
+  @override
+  String get networkMuxQuicAllow => 'ЧЕРЕЗ MUX';
+
+  @override
+  String get networkMuxQuicSkip => 'МИМО MUX';
+
+  @override
+  String get profilesTitle => 'ПРОФИЛИ';
+
+  @override
+  String get profilesActiveBadge => 'АКТИВЕН';
+
+  @override
+  String profilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count профиля',
+      many: '$count профилей',
+      few: '$count профиля',
+      one: '$count профиль',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get routingAdBlockHint => 'блокирует geosite:category-ads-all и geosite:win-spy';
+
+  @override
+  String get unitMs => 'мс';
 }

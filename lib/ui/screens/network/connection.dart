@@ -5,7 +5,7 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
   List<Widget> _socksSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x31', label: 'socks'),
+      SetSectionHeader(t: t, label: l.networkSectionSocks),
       SetRowToggle(
         t: t,
         title: l.networkRandomPort,
@@ -80,10 +80,10 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
   List<Widget> _trafficSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x32', label: 'traffic'),
+      SetSectionHeader(t: t, label: l.networkSectionTraffic),
       SetRowToggle(
         t: t,
-        title: 'UDP',
+        title: l.networkUdp,
         hint: l.networkUdpHint,
         value: s.enableUdp,
         locked: locked,
@@ -93,7 +93,7 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
         feature: CoreFeature.icmpToggle,
         child: SetRowToggle(
           t: t,
-          title: 'ICMP (ping)',
+          title: l.networkIcmp,
           hint: l.networkIcmpHint,
           value: s.allowIcmp,
           locked: locked,
@@ -121,7 +121,7 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TLS fingerprint', style: AppTheme.sans(size: 14, color: t.text)),
+                  Text(l.networkFingerprint, style: AppTheme.sans(size: 14, color: t.text)),
                   const SizedBox(height: 3),
                   Text(
                     l.networkFingerprintHint,
@@ -137,7 +137,7 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(border: Border.all(color: t.line)),
                 child: Text(
-                  _fpLabel(s.tlsFingerprint),
+                  _fpLabel(l, s.tlsFingerprint),
                   style: AppTheme.mono(size: 11, color: locked ? t.textDim : t.accent, letterSpacing: 0.5),
                 ),
               ),
@@ -152,7 +152,7 @@ extension _ConnectionSections on _NetworkSettingsScreenState {
   List<Widget> _tunSection(BuildContext context, TeapodTokens t, AppSettings s, bool locked) {
     final l = context.l10n;
     return [
-      SetSectionHeader(t: t, addr: '0x33', label: 'tun'),
+      SetSectionHeader(t: t, label: l.networkSectionTun),
       if (!s.proxyOnly)
         SetRowToggle(
           t: t,

@@ -29,11 +29,11 @@ class BreadcrumbBar extends StatelessWidget {
             children: [
               Text('‹', style: AppTheme.mono(size: 12, color: t.textMuted)),
               const SizedBox(width: 8),
-              Text(parent, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Text(parent.toLowerCase(), style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
               const SizedBox(width: 6),
               Text('/', style: AppTheme.mono(size: 10, color: t.textMuted)),
               const SizedBox(width: 6),
-              Text(current, style: AppTheme.mono(size: 10, color: t.text, letterSpacing: 1)),
+              Text(current.toLowerCase(), style: AppTheme.mono(size: 10, color: t.text, letterSpacing: 1)),
             ],
           ),
         ),

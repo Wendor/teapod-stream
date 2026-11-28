@@ -1,6 +1,33 @@
 part of 'network_settings_screen.dart';
 
-String _fpLabel(TlsFingerprint fp) => fp == TlsFingerprint.defaultFp ? 'DEFAULT' : fp.name.toUpperCase();
+String _fpLabel(AppLocalizations l, TlsFingerprint fp) =>
+    fp == TlsFingerprint.defaultFp ? l.networkFingerprintDefault : fp.name.toUpperCase();
+
+String _probeLabel(AppLocalizations l, HeartbeatProbe v) => switch (v) {
+  HeartbeatProbe.socks => 'SOCKS',
+  HeartbeatProbe.xrayDelay => l.networkProbeInCore,
+  HeartbeatProbe.passive => l.networkProbePassive,
+};
+
+String _targetLabel(AppLocalizations l, HeartbeatTarget v) =>
+    v == HeartbeatTarget.custom ? l.networkTargetCustom : v.name.toUpperCase();
+
+String _failActionLabel(AppLocalizations l, HeartbeatFailAction v) => switch (v) {
+  HeartbeatFailAction.reconnect => l.networkFailReconnect,
+  HeartbeatFailAction.switchConfig => l.networkFailSwitch,
+};
+
+String _switchSourceLabel(AppLocalizations l, SwitchSource v) => switch (v) {
+  SwitchSource.subscription => l.networkSourceSubscription,
+  SwitchSource.pinned => l.networkSourcePinned,
+  SwitchSource.all => l.networkSourceAll,
+};
+
+String _xudp443Label(AppLocalizations l, XudpUdp443 v) => switch (v) {
+  XudpUdp443.reject => l.networkMuxQuicReject,
+  XudpUdp443.allow => l.networkMuxQuicAllow,
+  XudpUdp443.skip => l.networkMuxQuicSkip,
+};
 
 extension _Pickers on _NetworkSettingsScreenState {
   /// Screen-styled dropdown of values; used for enums.
@@ -75,7 +102,7 @@ extension _Pickers on _NetworkSettingsScreenState {
                 children: [
                   Expanded(
                     child: Text(
-                      'tls // fingerprint',
+                      context.l10n.networkFingerprint,
                       style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                     ),
                   ),
@@ -95,7 +122,7 @@ extension _Pickers on _NetworkSettingsScreenState {
                     children: [
                       Expanded(
                         child: Text(
-                          _fpLabel(fp),
+                          _fpLabel(context.l10n, fp),
                           style: AppTheme.mono(
                             size: 12,
                             color: fp == s.tlsFingerprint ? t.accent : t.text,

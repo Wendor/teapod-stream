@@ -13,7 +13,7 @@ import '../../widgets/hero_panel.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/reconnect_banner.dart';
 import '../../widgets/settings_shared.dart'
-    show SetRowChev, SetSquareSwitch, SetToggleRow, SettingModify, writeSettings;
+    show SetRowChev, SetSectionHeader, SetSquareSwitch, SetToggleRow, SettingModify, writeSettings;
 import '../../widgets/tap_target.dart';
 import '../split_tunnel_screen.dart';
 import '../../../l10n/l10n.dart';
@@ -109,10 +109,10 @@ class _RoutingBody extends StatelessWidget {
       (routing.bypassLocal ? 1 : 0) +
       (routing.adBlockEnabled ? 1 : 0);
 
-  String get _modeWord => switch (routing.direction) {
-    RoutingDirection.global => 'FULL',
-    RoutingDirection.bypass => 'BYPASS',
-    RoutingDirection.onlySelected => 'ONLY',
+  String _modeWord(AppLocalizations l) => switch (routing.direction) {
+    RoutingDirection.global => l.routingModeAllTitle,
+    RoutingDirection.bypass => l.routingModeBypassTitle,
+    RoutingDirection.onlySelected => l.routingModeOnlyTitle,
   };
 
   String _modeHint(AppLocalizations l) => switch (routing.direction) {
@@ -124,7 +124,6 @@ class _RoutingBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).extension<TeapodTokens>()!;
-    final ruleStr = _ruleCount.toString().padLeft(2, '0');
     final l = context.l10n;
     final geoHint = geoMissing ? l.routingGeoMissingHint : null;
     final sniffHint = l.routingSniffHint;
@@ -143,7 +142,10 @@ class _RoutingBody extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('teapod.stream // route', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-              Text('rules [$ruleStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Text(
+                l.routingRuleCount(_ruleCount),
+                style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+              ),
             ],
           ),
         ),
@@ -151,7 +153,7 @@ class _RoutingBody extends StatelessWidget {
         HeroPanel(
           t: t,
           tagline: l.routingTagline,
-          title: _modeWord,
+          title: _modeWord(l),
           titleColor: t.accent,
           subtitle: Text(_modeHint(l), style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5)),
           trailing: Container(
@@ -169,14 +171,14 @@ class _RoutingBody extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('SUMMARY', style: AppTheme.mono(size: 7, color: t.textMuted, letterSpacing: 1)),
+                    Text(l.routingSummary, style: AppTheme.mono(size: 7, color: t.textMuted, letterSpacing: 1)),
                     const SizedBox(height: 4),
                     Text(
                       '$_ruleCount',
                       style: AppTheme.mono(size: 22, weight: FontWeight.w500, color: t.text, height: 1.0),
                     ),
                     const SizedBox(height: 2),
-                    Text('ACTIVE', style: AppTheme.mono(size: 7, color: t.textDim, letterSpacing: 1)),
+                    Text(l.routingActive, style: AppTheme.mono(size: 7, color: t.textDim, letterSpacing: 1)),
                   ],
                 ),
               ],
@@ -190,7 +192,7 @@ class _RoutingBody extends StatelessWidget {
             padding: EdgeInsets.zero,
             children: [
               // 0x10 APPS
-              _SectionHeader(t: t, addr: '0x10', label: 'apps'),
+              SetSectionHeader(t: t, label: l.routingSectionApps),
               SetRowChev(
                 t: t,
                 title: l.routingSplitTunnel,
@@ -201,12 +203,12 @@ class _RoutingBody extends StatelessWidget {
               ),
 
               // 0x20 MODE
-              _SectionHeader(t: t, addr: '0x20', label: 'mode'),
+              SetSectionHeader(t: t, label: l.routingSectionMode),
               _ModeSelector(t: t, routing: routing, locked: false, onUpdate: onUpdate),
 
               if (routing.isActive) ...[
                 // 0x30 BYPASS
-                _SectionHeader(t: t, addr: '0x30', label: 'bypass'),
+                SetSectionHeader(t: t, label: l.routingSectionRules),
                 // LAN
                 _RowToggle(
                   t: t,
@@ -219,6 +221,7 @@ class _RoutingBody extends StatelessWidget {
                 // GeoIP
                 _ToggleWithChips(
                   t: t,
+                  title: l.routingRegionsTitle,
                   subLabel: 'geoip',
                   count: routing.geoCodes.length,
                   enabled: routing.geoEnabled,
@@ -244,6 +247,7 @@ class _RoutingBody extends StatelessWidget {
                 // Domain
                 _ToggleWithChips(
                   t: t,
+                  title: l.routingSuffixesTitle,
                   subLabel: 'domain.suffix',
                   count: routing.domainZones.length,
                   enabled: routing.domainEnabled,
@@ -261,9 +265,10 @@ class _RoutingBody extends StatelessWidget {
                 ),
 
                 // 0x40 GEOSITE
-                _SectionHeader(t: t, addr: '0x40', label: 'geosite.sets'),
+                SetSectionHeader(t: t, label: l.routingSectionCategories),
                 _ToggleWithChips(
                   t: t,
+                  title: l.routingCategoriesTitle,
                   subLabel: 'geosite',
                   count: routing.geositeCodes.length,
                   enabled: routing.geositeEnabled,
@@ -280,10 +285,11 @@ class _RoutingBody extends StatelessWidget {
                 ),
 
                 // 0x35 SITES
-                _SectionHeader(t: t, addr: '0x45', label: 'sites'),
+                SetSectionHeader(t: t, label: l.routingSectionSites),
                 _ToggleWithChips(
                   t: t,
-                  subLabel: 'sites',
+                  title: l.routingSitesTitle,
+                  subLabel: null,
                   count: routing.sites.length,
                   enabled: routing.sitesEnabled,
                   locked: domainLocked,
@@ -300,11 +306,11 @@ class _RoutingBody extends StatelessWidget {
               ],
 
               // 0x50 EXTRAS
-              _SectionHeader(t: t, addr: '0x50', label: 'extras'),
+              SetSectionHeader(t: t, label: l.routingSectionExtras),
               _RowToggle(
                 t: t,
                 title: l.routingAdBlock,
-                hint: geoHint ?? 'geosite:category-ads-all + geosite:win-spy → block',
+                hint: geoHint ?? l.routingAdBlockHint,
                 value: routing.adBlockEnabled,
                 locked: geoMissing,
                 onChange: (v) => onUpdate(SettingFields.adBlockEnabled, (_) => v),
@@ -319,7 +325,7 @@ class _RoutingBody extends StatelessWidget {
               ),
               _RowToggle(
                 t: t,
-                title: 'Kill Switch',
+                title: l.routingKillSwitch,
                 hint: l.routingKillSwitchHint,
                 value: killSwitchEnabled,
                 locked: false,
@@ -328,7 +334,7 @@ class _RoutingBody extends StatelessWidget {
               ),
 
               // 0x60 GEO.DATA
-              _SectionHeader(t: t, addr: '0x60', label: 'geo.data'),
+              SetSectionHeader(t: t, label: l.routingSectionGeoData),
               Pressable(
                 onTap: () => showModalBottomSheet<void>(
                   context: context,

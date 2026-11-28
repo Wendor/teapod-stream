@@ -136,14 +136,14 @@ class _NetworkSettingsScreenState extends ConsumerState<NetworkSettingsScreen> {
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                       Text(
-                        'socks [${s.randomPort ? 'rnd' : s.socksPort}]',
+                        'SOCKS ${s.randomPort ? l.settingsRandomPortShort : s.socksPort}',
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                     ],
                   ),
                 ),
-                BreadcrumbBar(t: t, parent: 'settings', current: 'network'),
-                HeroPanel(t: t, tagline: l.networkTagline, title: 'NETWORK'),
+                BreadcrumbBar(t: t, parent: l.tabSettings, current: l.settingsNetwork),
+                HeroPanel(t: t, tagline: l.networkTagline, title: l.networkTitle),
                 const ReconnectBanner(),
                 Expanded(
                   child: ListView(

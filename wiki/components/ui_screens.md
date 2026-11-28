@@ -2,8 +2,9 @@
 
 **Directory:** `lib/ui/` (`screens/`, `widgets/`, `theme/`), shell in `lib/app.dart`.
 
-A "console" look on Material 3: mono + sans fonts, hex section addresses (`0x10 diagnostics`), square switches,
-breadcrumbs. Dark, light or system theme with an accent color.
+A "console" look on Material 3: mono + sans fonts, small-caps section headings (`SetSectionHeader`), square switches,
+breadcrumbs. Every word on screen follows the language rule ([localization](localization.md#language-rule)). Dark,
+light or system theme with an accent color.
 
 Widgets import `package:flutter/material.dart` (and `app.dart` the `flutter_localizations` delegates), which Flutter
 deprecates in favour of the `material_ui` package; each such line carries `// ignore: deprecated_member_use`. Moving to
@@ -36,13 +37,13 @@ share one confirmation dialog in `DeeplinkHandler` (`_showImportDialog`).
 
 | Screen | What's on it |
 |---|---|
-| `HomeScreen` | hero panel: power button (`_PowerCore`), the state in words (connected / connecting / not connected / failed / traffic blocked) with its detail — session time and exit IP, the error and "tap to retry", what the kill switch block means and how to leave it (DISCONNECT); server, ping *to server*, core line (`[core] xray-core ›`, tap → core sheet), speeds, the chart with the session totals and the download peak in Mbit/s; server picker sheet; warning for managed configs |
+| `HomeScreen` | hero panel: power button (`_PowerCore`), the state in words (connected / connecting / not connected / failed / traffic blocked) with its detail — session time and exit IP, the error and "tap to retry", what the kill switch block means and how to leave it (DISCONNECT); server, ping *to server*, core line (`core: xray-core ›`, tap → core sheet), speeds, the chart with the session totals and the download peak in Mbit/s; server picker sheet; warning for managed configs |
 | `ConfigsScreen` | groups: pinned → local → subscriptions (collapsible, drag to reorder in sort mode); flat mode and sort-by-ping (`configsViewProvider`); auto-select per subscription; context menus (pin, core, copy/QR, edit, rename, refresh, delete); export of all connections as a compact `teapod://import/connections` link |
 | `AddConfigScreen` | one input for links, subscription URLs (`http(s)://`), WireGuard `.conf` text, `vpn://` keys and `teapod://import/connections`; QR scan |
-| `RoutingScreen` | direction (global / bypass / only selected), kill switch, split tunneling entry, sniffing, geo data (source, download), domain zones, sites, geosite/geoip codes, Russian services, ad block |
+| `RoutingScreen` | mode — ALL (everything through VPN) / EXCEPT (matched go direct) / ONLY (only matched through VPN) — with an example line for the chosen one, kill switch, split tunneling entry, sniffing, geo data (source, download), domain zones, sites, categories (geosite) and regions (geoip), Russian services, ad block; a rule group shows a human title with its term (`geoip`, `domain.suffix`) under it |
 | `SplitTunnelScreen` | app list with lazy icons, mode, tethering through VPN (`allExcept` only), cleans uninstalled packages |
-| `SettingsScreen` | `0x10` diagnostics (logs) · `0x20` appearance (theme, language, font size, accent) · `0x30` connection (auto-connect, boot, notification, automation, subscriptions) · `0x40` network (network screen, DNS screen, core order) · `0x50` system (profiles, battery optimization → the system prompt, update channel) · `0x60` about (version, changelog → `WhatsNewScreen`, licenses, source). An available update is shown first |
-| `NetworkSettingsScreen` | local proxy, proxy-only, UDP/ICMP/QUIC, IPv6, MTU, TLS fingerprint, fragment, noise, Mux, heartbeat, observatory interval |
+| `SettingsScreen` | diagnostics (logs) · appearance (theme, language, font size, accent) · connection (auto-connect, boot, notification, automation, subscriptions) · network (network screen, DNS screen, core order) · system (profiles, battery optimization → the system prompt, update channel) · about (version, changes → `WhatsNewScreen`, licenses, source code). An available update is shown first |
+| `NetworkSettingsScreen` | local proxy, proxy-only, UDP/ICMP/QUIC, IPv6, MTU, TLS fingerprint, DPI evasion (fragment, noise), Mux, connection check (heartbeat), observatory interval; enum choices show localized names (`_probeLabel`, `_failActionLabel`, … in `pickers.dart`) |
 | `DnsSettingsScreen` | DNS mode, server presets and custom server, query strategy |
 | `SubscriptionSettingsScreen` | HWID, auto-refresh and interval, User-Agent |
 | `ProfilesScreen` | profile cards: switch, rename, read-only, export link/QR, import, refresh from URL, delete |

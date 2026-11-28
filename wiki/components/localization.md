@@ -6,12 +6,25 @@
 Languages: **English** (template and fallback) and **Russian**. Only what the user sees is localized; comments, logs,
 exceptions in native code and tool output are English.
 
-Exception: the terminal-style captions of the console look stay English in both languages by design — status
-tags (`LOCKED`), section and key labels (`CONFIG`, `version`, `changelog`,
-`licenses`, `source`), bracketed tags (`[core]`). They are part of the visual style, like a monospace font. In the
-Flutter UI, sentences, buttons, hints, errors, dialogs and values the user has to read go through ARB; native text
-(notification, tile) through `values*/strings.xml`; text from outside the app (a server, a core) rides as
-`AppMessage.text`.
+In the Flutter UI text goes through ARB; native text (notification, tile) through `values*/strings.xml`; text from
+outside the app (a server, a core) rides as `AppMessage.text`.
+
+## Language rule
+
+A screen speaks the user's language; the console look is the font and the layout, not English words.
+
+- **Localized:** screen titles, section headings, breadcrumbs, statuses and badges (`ACTIVE`, read-only), counters with
+  a noun (`3 rules`), option names (`ALL` / `EXCEPT` / `ONLY`, `RECONNECT`, `DIRECT`), buttons, hints, empty states,
+  errors, dialogs, units (`Mbit/s`).
+- **Technical Latin, in mono:** values the user copies or compares — addresses, ports, URLs, hashes, rule syntax
+  (`geoip:RU`, `domain:example.com`); names of protocols, transports and standards (VLESS, UDP, DoH, TLS, SOCKS, MTU,
+  HWID, User-Agent); log levels (`ERR`, `WRN`, `INF`, `DBG`); names of products and services; the core names; the
+  address line at the top of a screen (`teapod.stream // logs`), which reads as a path.
+- **A term the user may need to look up** goes under a human title, not in its place: `Regions` with `geoip` below,
+  `Device ID (HWID)`.
+
+`test/l10n/arb_test.dart` keeps the rule for new strings: a message that is the same in English and Russian must be in
+its list of terms left untranslated by choice (`Kill switch`, `DNS`, the certificate fingerprint line).
 
 ## Flutter (gen_l10n)
 
@@ -52,7 +65,7 @@ string with that locale (system when unset), so the choice applies on the next n
 
 ## Tests
 
-`test/l10n/arb_test.dart` — every key has a translation and placeholders match. UI tests pump with
+`test/l10n/arb_test.dart` — every key has a translation, placeholders match, and a message the same in both languages is a listed term ([language rule](#language-rule)). UI tests pump with
 `AppLocalizations.localizationsDelegates` and locale `en`; expectations are English.
 
 ## Adding a language

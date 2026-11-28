@@ -111,7 +111,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
               onSettings: () => _showSettingsSheet(context, t),
               onSubSettings: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const SubscriptionSettingsScreen(breadcrumbParent: 'configs')),
+                MaterialPageRoute<void>(
+                  builder: (_) => SubscriptionSettingsScreen(breadcrumbParent: context.l10n.tabConfigs),
+                ),
               ),
               onExport: configStateAsync.maybeWhen(
                 data: (s) => s.configs.isNotEmpty ? () => _exportAll(s.configs) : null,
@@ -312,7 +314,7 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'configs // display',
+                        context.l10n.configsDisplaySettings,
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                     ),
@@ -374,7 +376,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
       configs: cs.standaloneConfigs,
       subscriptions: cs.subscriptions,
     );
-    await SharePlus.instance.share(ShareParams(text: bundle.toCompactDeeplink(), subject: 'teapod configs'));
+    await SharePlus.instance.share(
+      ShareParams(text: bundle.toCompactDeeplink(), subject: context.l10n.shareConfigsSubject),
+    );
   }
 
   Future<void> _showConfigMenu(BuildContext context, WidgetRef ref, VpnConfig config) async {

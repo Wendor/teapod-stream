@@ -86,7 +86,7 @@ class _AddConfigScreenState extends ConsumerState<AddConfigScreen> {
                 ],
               ),
             ),
-            BreadcrumbBar(t: t, parent: 'configs', current: 'add'),
+            BreadcrumbBar(t: t, parent: context.l10n.tabConfigs, current: context.l10n.configsAdd),
             // ── Hero panel ────────────────────────────────────────
             Container(
               width: double.infinity,
@@ -107,7 +107,7 @@ class _AddConfigScreenState extends ConsumerState<AddConfigScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'ADD CONFIG',
+                          context.l10n.addTitle,
                           style: AppTheme.sans(
                             size: 30,
                             weight: FontWeight.w500,
@@ -118,7 +118,7 @@ class _AddConfigScreenState extends ConsumerState<AddConfigScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'vless · vmess · trojan · ss · hy2 · subscription',
+                          'vless · vmess · trojan · ss · hy2 · ${context.l10n.addSubscriptionWord}',
                           style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
                         ),
                       ],

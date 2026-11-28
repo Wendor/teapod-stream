@@ -11,7 +11,7 @@ class _UpdateChannelSegment extends ConsumerWidget {
     return SetSegSquare(
       t: t,
       value: settings.updateChannel == UpdateChannel.stable ? 'stable' : 'beta',
-      opts: const [('stable', 'STABLE'), ('beta', 'BETA')],
+      opts: [('stable', context.l10n.updateChannelStable), ('beta', context.l10n.updateChannelBeta)],
       locked: false,
       onChanged: (v) async {
         final ch = v == 'stable' ? UpdateChannel.stable : UpdateChannel.beta;

@@ -121,12 +121,12 @@ void main() {
       activeId: '1',
     );
     final c = await pumpScreen(tester, const ConfigsScreen());
-    expect(find.text('total [03]'), findsOneWidget);
+    expect(find.text('3 configs'), findsOneWidget);
     expect(find.text('My Sub'), findsOneWidget);
     // [local] is expanded by default, subscriptions are collapsed; a tap collapses.
     expect(find.text('Server 1'), findsOneWidget);
     expect(find.text('Server 2'), findsNothing);
-    await tester.tap(find.text('[local]'));
+    await tester.tap(find.text('My configs'));
     await settle(tester);
     expect(find.text('Server 1'), findsNothing);
     await unmount(tester, c);
@@ -191,7 +191,7 @@ void main() {
   testWidgets('logs screen shows entries and the empty state', (tester) async {
     await setUpScreenTest();
     final c = await pumpScreen(tester, const LogsScreen());
-    expect(find.text('[ stream empty ]'), findsOneWidget);
+    expect(find.text('Log is empty'), findsOneWidget);
     c.read(logServiceProvider.notifier)
       ..addError('boom happened')
       ..addInfo('all good');

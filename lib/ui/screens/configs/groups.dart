@@ -50,11 +50,14 @@ class _LocalGroup extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '[local]',
+                          context.l10n.configsLocalGroup,
                           style: AppTheme.sans(size: 13, weight: FontWeight.w500, color: t.text),
                         ),
                         const SizedBox(height: 2),
-                        Text('cnt=${configs.length} · standalone', style: AppTheme.mono(size: 10, color: t.textMuted)),
+                        Text(
+                          context.l10n.configsCount(configs.length),
+                          style: AppTheme.mono(size: 10, color: t.textMuted),
+                        ),
                       ],
                     ),
                   ),
@@ -174,7 +177,7 @@ class _SubGroup extends StatelessWidget {
     if (exp == null) return null;
     final days = exp.difference(DateTime.now()).inDays;
     if (days < 0) return l.subExpired;
-    if (days == 0) return 'expires:today';
+    if (days == 0) return l.subExpiresToday;
     return null;
   }
 
@@ -228,7 +231,10 @@ class _SubGroup extends StatelessWidget {
                               // A Wrap: at a large text scale the refresh time and the expiry go to the next line.
                               Wrap(
                                 children: [
-                                  Text('cnt=${configs.length}', style: AppTheme.mono(size: 10, color: t.textMuted)),
+                                  Text(
+                                    context.l10n.configsCount(configs.length),
+                                    style: AppTheme.mono(size: 10, color: t.textMuted),
+                                  ),
                                   Text(
                                     ' · ${_lastRefresh(context.l10n)}',
                                     style: AppTheme.mono(size: 10, color: t.textMuted),
@@ -330,14 +336,17 @@ class _SubGroup extends StatelessWidget {
                         Icon(Icons.bolt_rounded, size: 11, color: t.accent),
                         const SizedBox(width: 6),
                         Expanded(
-                          child: Text('trial // renew subscription', style: AppTheme.mono(size: 11, color: t.textDim)),
+                          child: Text(context.l10n.subTrialRenew, style: AppTheme.mono(size: 11, color: t.textDim)),
                         ),
                         TapTarget(
                           onTap: onRefresh,
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             color: t.line,
-                            child: Text('RENEW', style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
+                            child: Text(
+                              context.l10n.subRenew,
+                              style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1),
+                            ),
                           ),
                         ),
                       ],
@@ -514,7 +523,7 @@ class _DataUsageBanner extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('data usage', style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
+              Text(context.l10n.subDataUsage, style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
               Text('$usedStr / $totalStr', style: AppTheme.mono(size: 10, color: t.textDim)),
             ],
           ),

@@ -40,7 +40,8 @@ class _ProfileActionsSheet extends StatelessWidget {
                   style: AppTheme.sans(size: 16, color: t.text, weight: FontWeight.w500),
                 ),
                 const Spacer(),
-                if (profile.readonly) Text('readonly', style: AppTheme.mono(size: 10, color: t.textMuted)),
+                if (profile.readonly)
+                  Text(context.l10n.profilesReadonly, style: AppTheme.mono(size: 10, color: t.textMuted)),
               ],
             ),
           ),

@@ -48,8 +48,8 @@ class _ServerPickerSheet extends ConsumerWidget {
     final pinned = cs.resolvedPins.where((e) => e.$2 != null).map((e) => e.$2!).toList();
 
     final sections = <(String, List<VpnConfig>)>[
-      if (pinned.isNotEmpty) ('[pinned]', pinned),
-      if (cs.standaloneConfigs.isNotEmpty) ('[local]', cs.standaloneConfigs),
+      if (pinned.isNotEmpty) (context.l10n.configsPinnedGroup, pinned),
+      if (cs.standaloneConfigs.isNotEmpty) (context.l10n.configsLocalGroup, cs.standaloneConfigs),
       for (final sub in cs.subscriptions)
         if ((cs.configsBySubscription[sub.id] ?? []).isNotEmpty) (sub.name, cs.configsBySubscription[sub.id]!),
     ];
@@ -66,7 +66,7 @@ class _ServerPickerSheet extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'select // server',
+                      context.l10n.serverPickerTitle,
                       style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                     ),
                   ),

@@ -55,8 +55,8 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
     final isOnlySelected = settings?.vpnMode == VpnMode.onlySelected;
     final packages = isOnlySelected ? (settings?.includedPackages ?? {}) : (settings?.excludedPackages ?? {});
 
-    final modeLabel = isOnlySelected ? 'ONLY' : 'EXCEPT';
-    final countStr = packages.length.toString().padLeft(2, '0');
+    final l = context.l10n;
+    final modeLabel = isOnlySelected ? l.splitModeOnly : l.splitModeExcept;
 
     return Scaffold(
       body: SafeArea(
@@ -72,16 +72,19 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('teapod.stream // apps', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-                  Text('sel[$countStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+                  Text(
+                    l.splitCount(packages.length),
+                    style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                  ),
                 ],
               ),
             ),
-            BreadcrumbBar(t: t, parent: 'routing', current: 'split-tunnel'),
+            BreadcrumbBar(t: t, parent: l.tabRouting, current: l.routingSplitTunnel),
             // ── Hero panel ────────────────────────────────────────
             HeroPanel(
               t: t,
               tagline: context.l10n.splitTagline,
-              title: 'APPS',
+              title: l.splitTitle,
               subtitle: Text(
                 isOnlySelected
                     ? context.l10n.splitSelectedOnly(packages.length)

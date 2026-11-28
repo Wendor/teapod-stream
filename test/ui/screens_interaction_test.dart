@@ -122,6 +122,35 @@ void main() {
     await unmount(tester, c);
   });
 
+  testWidgets('the data-usage totals wrap under the heading on a narrow screen', (tester) async {
+    const gib = 1 << 30;
+    await setUpScreenTest(
+      configs: [testConfig('1', subId: 's')],
+      subscriptions: [
+        Subscription(
+          id: 's',
+          name: 'My Sub',
+          url: 'https://sub.example/x',
+          createdAt: DateTime(2026),
+          downloadBytes: 999 * gib,
+          totalBytes: 1000 * gib,
+        ),
+      ],
+      activeId: '1', // the active config's subscription is expanded, with its banner
+    );
+    final c = await pumpScreen(tester, const ConfigsScreen(), locale: const Locale('ru'));
+    final totals = find.text('999.00 ГБ / 1000.00 ГБ');
+    final heading = find.text('израсходовано');
+    // Wide: one line.
+    expect(tester.getTopLeft(totals).dy, tester.getTopLeft(heading).dy);
+    // Narrower (the test font is wider than the real one): the totals go under the heading, nothing overflows.
+    tester.view.physicalSize = const Size(460 * 2.5, 3000);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(totals).dy, greaterThan(tester.getTopLeft(heading).dy));
+    await unmount(tester, c);
+  });
+
   testWidgets('configs screen lists standalone configs and subscriptions', (tester) async {
     await setUpScreenTest(
       configs: [

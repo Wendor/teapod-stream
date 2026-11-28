@@ -141,8 +141,9 @@ void main() {
     final c = await pumpScreen(tester, const ConfigsScreen(), locale: const Locale('ru'));
     final totals = find.text('999.00 ГБ / 1000.00 ГБ');
     final heading = find.text('израсходовано');
-    // Wide: one line.
+    // Wide: one line, the totals at the banner's right edge (its padding is 20).
     expect(tester.getTopLeft(totals).dy, tester.getTopLeft(heading).dy);
+    expect(tester.getTopRight(totals).dx, closeTo(tester.getSize(find.byType(ConfigsScreen)).width - 20, 1));
     // Narrower (the test font is wider than the real one): the totals go under the heading, nothing overflows.
     tester.view.physicalSize = const Size(460 * 2.5, 3000);
     await settle(tester);

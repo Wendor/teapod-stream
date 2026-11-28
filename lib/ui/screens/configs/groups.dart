@@ -510,14 +510,18 @@ class _DataUsageBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // A Wrap: on a narrow screen the totals go under the heading instead of overflowing.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            children: [
-              Text(context.l10n.subDataUsage, style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
-              Text('$usedStr / $totalStr', style: AppTheme.mono(size: 10, color: t.textDim)),
-            ],
+          // A Wrap: on a narrow screen the totals go under the heading instead of overflowing. Full width, or
+          // spaceBetween has no room to push the totals right.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              children: [
+                Text(context.l10n.subDataUsage, style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
+                Text('$usedStr / $totalStr', style: AppTheme.mono(size: 10, color: t.textDim)),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Stack(

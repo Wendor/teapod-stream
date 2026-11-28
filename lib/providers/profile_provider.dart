@@ -230,20 +230,23 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
   Future<String?> importBundle(ProfileBundle bundle, {bool makeReadonly = false, String? sourceUrl}) async {
     if (_current == null) return null;
 
-    final local = (await _loaded()).activeSettings;
     final newId = 'profile_${DateTime.now().millisecondsSinceEpoch}';
-    final profile = Profile(
-      id: newId,
-      name: bundle.profile.name,
-      isDefault: false,
-      readonly: makeReadonly,
-      settings: _keepLocalSecurity(bundle.profile.settings, local),
-      createdAt: DateTime.now(),
-      sourceUrl: sourceUrl ?? bundle.sourceUrl,
-      lastFetchedAt: sourceUrl != null ? DateTime.now() : bundle.profile.lastFetchedAt,
+    // The local fields are read inside the queue: a settings write queued before this one is already in.
+    await _update(
+      (current) => [
+        ...current.profiles,
+        Profile(
+          id: newId,
+          name: bundle.profile.name,
+          isDefault: false,
+          readonly: makeReadonly,
+          settings: _keepLocalSecurity(bundle.profile.settings, current.activeSettings),
+          createdAt: DateTime.now(),
+          sourceUrl: sourceUrl ?? bundle.sourceUrl,
+          lastFetchedAt: sourceUrl != null ? DateTime.now() : bundle.profile.lastFetchedAt,
+        ),
+      ],
     );
-
-    await _update((current) => [...current.profiles, profile]);
 
     if (bundle.hasConnections) {
       await ref

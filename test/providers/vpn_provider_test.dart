@@ -105,6 +105,9 @@ VpnConfig _vision(String id) => VpnConfig(
 class _Native {
   final calls = <MethodCall>[];
   Map<String, Object?> state = {'value': 'disconnected'};
+
+  /// `getState` throws: the native state can't be read.
+  bool getStateFails = false;
   List<String> logs = [];
 
   /// host → latency via `measureOutbound`; null — the server is dead.
@@ -126,6 +129,7 @@ class _Native {
     calls.add(call);
     switch (call.method) {
       case 'getState':
+        if (getStateFails) throw PlatformException(code: 'X');
         return state;
       case 'getAvailableEngines':
         return ['go', 'rust', 'box'];
@@ -1510,6 +1514,16 @@ void main() {
         await _settle();
         expect(c.read(pingProvider.notifier).allowed, isFalse, reason: value);
       }
+      emit({'type': 'state', 'value': 'disconnected'});
+      await _settle();
+      expect(c.read(pingProvider.notifier).allowed, isTrue);
+    });
+
+    test('a native state never read counts as up: a tile- or boot-started tunnel may be running', () async {
+      native.getStateFails = true;
+      await boot(configs: [_cfg('a')], activeId: 'a');
+      expect(await c.read(pingProvider.notifier).pingAll(), isFalse);
+      expect(native.named('ping'), isEmpty);
       emit({'type': 'state', 'value': 'disconnected'});
       await _settle();
       expect(c.read(pingProvider.notifier).allowed, isTrue);

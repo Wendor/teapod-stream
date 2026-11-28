@@ -671,6 +671,15 @@ void main() {
       expect(applied.pingWhileConnected, isFalse);
     });
 
+    test('an import keeps a local setting written just before it, not a stale copy', () async {
+      await boot();
+      // Not awaited: the write is still queued when the import starts.
+      final write = n().updateActiveSettings((cur) => cur.copyWith(socksPort: 2222));
+      final id = (await n().importBundle(_bundle()))!;
+      await write;
+      expect(s().profiles.firstWhere((p) => p.id == id).settings.socksPort, 2222);
+    });
+
     test('review lists the traffic settings it changes and the new subscription hosts', () async {
       await boot();
       await c.read(configProvider.future);

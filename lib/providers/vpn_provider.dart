@@ -105,6 +105,11 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> get synced => _synced.future;
   final _synced = Completer<void>();
 
+  /// Native has reported its state at least once (the startup read or an event). Until then the state is the
+  /// initial "disconnected", which may hide a tunnel the tile or boot started.
+  bool get nativeStateKnown => _nativeStateKnown;
+  var _nativeStateKnown = false;
+
   /// The config the app started the tunnel with; null — unknown (VPN brought up
   /// by the tile/autostart or disconnected). The subscription's effective config may change
   /// after a ping while the tunnel keeps running on the previous one.
@@ -164,6 +169,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     switch (type) {
       case 'state':
         final session = NativeSession.parse(event);
+        _nativeStateKnown = true;
         if (!_applyNative(session)) {
           ref
               .read(logServiceProvider.notifier)
@@ -489,7 +495,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> syncNativeState() async {
     try {
       final native = await _engine.getVpnState();
-      if (!ref.mounted) return;
+      if (!ref.mounted || native == null) return;
+      _nativeStateKnown = true;
       _applyNative(native, poll: true);
       if (!state.isConnected || state.appliedFingerprint != null) return;
       final s = await ref.read(settingsProvider.future);

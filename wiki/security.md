@@ -36,8 +36,10 @@ says how, and what counts.
   on loopback". The Rust core keeps its SOCKS inbound only for heartbeat and the IP check.
 - **Direct pings.** Pinging configs (ICMP + TCP) goes outside the tunnel (the app is excluded from it), so the network
   sees the server list. With the VPN down that is the accepted cost of pinging; while it is up (connecting, connected,
-  the kill switch holding traffic) `PingNotifier` pings nothing unless the user turned on *Ping servers while
-  connected* (`pingWhileConnected`, off by default) — the configs screen's ping button then says why. Pinging through
+  the kill switch holding traffic, or a state native hasn't reported yet) `PingNotifier` starts no ping unless the user
+  turned on *Ping servers while connected* (`pingWhileConnected`, off by default) — the configs screen's ping button
+  then says why. The check is made when a ping starts: probes already sent when the VPN comes up finish, within a few
+  seconds. Pinging through
   the tunnel would measure the path from the current server to each one, not the latency a server is picked by, and
   would mix with the direct results the subscription's auto mode compares.
 - **Debug signing key.** Releases are signed with the build machine's debug key ([CI](components/ci.md#signing)) —

@@ -24,11 +24,13 @@ class PingNotifier extends Notifier<bool> {
   /// Configs never pinged or pinged more than an hour ago (on start, after configs are added).
   Future<void> pingStale() => _ping(stale: true);
 
-  /// A ping may go out now: the VPN is down, or the user allowed pings while it is up.
+  /// A ping may go out now: native reported the VPN down, or the user allowed pings while it is up. A state native
+  /// never reported (its startup read failed) counts as up.
   bool get allowed {
+    if (ref.read(settingsProvider).value?.pingWhileConnected ?? false) return true;
+    if (!ref.read(vpnProvider.notifier).nativeStateKnown) return false;
     final vpn = ref.read(vpnProvider).connectionState;
-    if (vpn == VpnState.disconnected || vpn == VpnState.error) return true;
-    return ref.read(settingsProvider).value?.pingWhileConnected ?? false;
+    return vpn == VpnState.disconnected || vpn == VpnState.error;
   }
 
   Future<bool> _ping({required bool stale}) async {

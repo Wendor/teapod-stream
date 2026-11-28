@@ -24,6 +24,8 @@ them.
 
 ## State: `VpnStatus`
 
+`lib/providers/vpn_status.dart` (exported by `vpn_provider.dart`), with the derived providers below.
+
 | Field | Meaning |
 |---|---|
 | `connectionState` | `VpnState`: `disconnected`, `connecting`, `connected`, `disconnecting`, `error`, `blocked` |
@@ -38,7 +40,8 @@ allowed, `disconnect()` closes the sink. Native `reconnecting` maps to `connecti
 ## Session (`VpnSession`)
 
 `lib/providers/vpn_session.dart`. The notifier keeps one immutable `VpnSession`: the last native snapshot
-(`NativeSession`, [xray_engine](xray_engine.md)), what Flutter waits for (`PendingConnect(attempt)` or
+(`NativeSession`, [xray_engine](xray_engine.md); `reported` is null while native's state is unknown — before its
+first report, and after a forced off — and the logic reads it as `disconnected`), what Flutter waits for (`PendingConnect(attempt)` or
 `PendingDisconnect`) and a `SessionFailure(reason, attempt)` Flutter found itself (a connect refused before native,
 rejected by it or timed out; a session stopped because no core runs its config). `connectionState` and `error` are
 its pure `view`; `_setSession` is the only writer, and derives the rest (SOCKS login, `connectedAt`).
@@ -59,6 +62,10 @@ session no core runs) asks native to stop that session.
   answer is stale, native `disconnect`), 10 s for a disconnect (→ taken as off). A `reconnecting` report of the
   pending connect drops the deadline (a native restart can outlast it; the service ends it itself); its `connecting`
   (the start after a switch's stop) and a foreign poll arm it again.
+- **`forcedOff()`**: a disconnect native didn't confirm (its deadline, or the call failed) shows `disconnected`,
+  keeps the failure and forgets native's state until native reports again.
+- **`nativeIdle`** (pure): native reported disconnected or error, nothing is pending, no stopping failure — the ping
+  gate (below).
 
 Derived providers: `vpnConnectionStateProvider`, `pendingReconnectProvider` — `connected` and the
 fingerprint of the current settings differs from `appliedFingerprint` → `ReconnectBanner`. Only connection-relevant
@@ -192,10 +199,12 @@ buffer (at most 300 points); `statsHistory` events go the same way.
 `pingStale()` (on start and after configs are added; never pinged or older than 1 h) ping each `address:port` once
 (`XrayEngine.pingConfig`: ICMP, then TCP) and store the results in one batch (`batchUpdatePingResults`). Pings go
 directly, not through the tunnel, so they run only when `allowed`: after `VpnNotifier.synced`, native confirmed no
-session runs (`VpnNotifier.nativeIdle`) — or the user turned on `pingWhileConnected` ([security](../security.md)).
+session runs (`VpnSession.nativeIdle`) — or the user turned on `pingWhileConnected` ([security](../security.md)).
 `nativeIdle` reads native's snapshot, not the shown state: native reported disconnected or error, no connect or
-disconnect is pending, and no stop is unconfirmed — a timed-out connect, or a disconnect whose deadline or failure showed `disconnected` without native (`_forceOff`); until native has reported
-once (a failed startup read leaves it unknown) a tunnel started by the tile or at boot may be running, so it is false.
+disconnect is pending, and no stop is unconfirmed — a timed-out connect, or a disconnect whose deadline or failure
+showed `disconnected` without native (`forcedOff`); while native's state is unknown (before its first report — a
+failed startup read leaves it so — or after a forced off) a tunnel started by the tile or at boot may be running, so
+it is false.
 The gate is checked once, when a batch starts: if the VPN comes up meanwhile the whole accepted batch still runs, including probes native still has queued (it runs eight at a time), so on a long list some reach the network after the VPN is up.
 Refused, `pingAll()` returns false (the configs screen shows why) and `pingStale()` does nothing.
 

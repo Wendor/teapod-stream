@@ -1519,6 +1519,18 @@ void main() {
       expect(c.read(pingProvider.notifier).allowed, isTrue);
     });
 
+    test('a disconnect native failed to confirm keeps pings refused until native reports off', () async {
+      await connected();
+      native.onDisconnect = () => throw PlatformException(code: 'X', message: 'service gone');
+      await n().disconnect();
+      await _settle();
+      expect(st().connectionState, VpnState.disconnected);
+      expect(c.read(pingProvider.notifier).allowed, isFalse);
+      emit({'type': 'state', 'value': 'disconnected'});
+      await _settle();
+      expect(c.read(pingProvider.notifier).allowed, isTrue);
+    });
+
     test('a native state never read counts as up: a tile- or boot-started tunnel may be running', () async {
       native.getStateFails = true;
       await boot(configs: [_cfg('a')], activeId: 'a');
@@ -2072,6 +2084,12 @@ void main() {
         expect(st().connectionState, VpnState.disconnecting);
         async.elapse(const Duration(seconds: 2));
         expect(st().connectionState, VpnState.disconnected);
+        // Shown off, not confirmed by native: no direct ping until it reports.
+        expect(c.read(pingProvider.notifier).allowed, isFalse);
+        native.state = {'value': 'disconnected'};
+        n().syncNativeState();
+        async.flushMicrotasks();
+        expect(c.read(pingProvider.notifier).allowed, isTrue);
         c.dispose();
       });
     });

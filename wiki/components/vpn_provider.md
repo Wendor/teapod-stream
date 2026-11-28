@@ -182,7 +182,7 @@ buffer (at most 300 points); `statsHistory` events go the same way.
 directly, not through the tunnel, so they run only when `allowed`: after `VpnNotifier.synced`, native confirmed no
 session runs (`VpnNotifier.nativeIdle`) — or the user turned on `pingWhileConnected` ([security](../security.md)).
 `nativeIdle` reads native's snapshot, not the shown state: native reported disconnected or error, no connect or
-disconnect is pending, and no stop Flutter asked for (a timed-out connect) is unconfirmed; until native has reported
+disconnect is pending, and no stop is unconfirmed — a timed-out connect, or a disconnect whose deadline or failure showed `disconnected` without native (`_forceOff`); until native has reported
 once (a failed startup read leaves it unknown) a tunnel started by the tile or at boot may be running, so it is false.
 The gate is checked when a ping starts: probes already sent finish (a few seconds) if the VPN comes up meanwhile.
 Refused, `pingAll()` returns false (the configs screen shows why) and `pingStale()` does nothing.

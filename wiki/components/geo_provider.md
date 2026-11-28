@@ -22,7 +22,8 @@ State (sealed): `GeoMissing`, `GeoReady(lastUpdated)`, `GeoDownloading(downloade
   (SharedPreferences `geo_pins`, URL → hash). A file with no pin, or not matching it, installs nothing:
   `GeodataNeedsTrust` → `GeoNeedsTrust` (`changed` when the URL had a pin). The routing screen's geo row then says
   so (`geoUnverified` / `geoChanged`) and its REVIEW dialog shows each URL with its SHA-256; trusting calls
-  `trust()`, which downloads again with those hashes as `trusted`: only files with exactly the hashes the user saw
+  `trust(shown)` with the hashes the dialog showed (not the state of the moment: a check may have moved it on
+  while the dialog was open), which downloads again with them as `trusted`: only files with exactly the hashes the user saw
   are installed and become the pins; content that changed after the review asks again, together with the files
   trusted in that round (so both get a pin in one step). Any other status for the sum
   is an error, so a failed request never skips the check. `releases/latest` links resolve per request: a release published

@@ -92,7 +92,7 @@ class _GeoUpdateRow extends ConsumerWidget {
       ),
     );
     // The row may be gone with its `ref` while the dialog was open.
-    if (ok == true && context.mounted) await ref.read(geoProvider.notifier).trust();
+    if (ok == true && context.mounted) await ref.read(geoProvider.notifier).trust(state.sha256ByUrl);
   }
 
   String _daysAgo(AppLocalizations l, DateTime dt) {

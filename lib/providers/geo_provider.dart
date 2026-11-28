@@ -96,9 +96,11 @@ class GeoNotifier extends Notifier<GeoState> {
   /// discarded.
   Future<void> download() => _start(const {});
 
-  /// Downloads again, installing files of an unverified source only if they are the ones the user was shown.
-  Future<void> trust() async {
-    if (state case GeoNeedsTrust(:final sha256ByUrl)) await _start(sha256ByUrl);
+  /// Downloads again, installing files of an unverified source only if they have the hashes the user was [shown]
+  /// (the review's own copy: the state may have moved on while the dialog was open, and the confirmation still
+  /// downloads — files that changed since ask again).
+  Future<void> trust(Map<String, String> shown) async {
+    if (shown.isNotEmpty) await _start(shown);
   }
 
   Future<void> _start(Map<String, String> trusted) async {

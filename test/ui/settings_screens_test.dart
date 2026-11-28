@@ -38,14 +38,14 @@ AppSettings _settings(ProviderContainer c) => c.read(settingsProvider).value!;
 
 class _FixedGeo extends GeoNotifier {
   final GeoState fixed;
-  var trusted = 0;
+  final trusted = <Map<String, String>>[];
   _FixedGeo(this.fixed);
 
   @override
   GeoState build() => fixed;
 
   @override
-  Future<void> trust() async => trusted++;
+  Future<void> trust(Map<String, String> shown) async => trusted.add(shown);
 }
 
 class _FixedUpdate extends UpdateNotifier {
@@ -332,12 +332,14 @@ void main() {
       expect(find.text('sha256 ab12'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
       await settle(tester);
-      expect(geo.trusted, 0);
+      expect(geo.trusted, isEmpty);
       await tester.tap(find.text('REVIEW'));
       await settle(tester);
       await tester.tap(find.text('Trust and install'));
       await settle(tester);
-      expect(geo.trusted, 1);
+      expect(geo.trusted, [
+        {'https://geo.test/geosite.dat': 'ab12'},
+      ]);
       await unmount(tester, c);
     });
 

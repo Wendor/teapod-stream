@@ -112,7 +112,7 @@ void main() {
         (await SharedPreferences.getInstance()).setString('geo_pins', jsonEncode(pins));
 
     Future<void> trust() => HttpOverrides.runWithHttpOverrides(
-      () => c.read(geoProvider.notifier).trust(),
+      () => c.read(geoProvider.notifier).trust((c.read(geoProvider) as GeoNeedsTrust).sha256ByUrl),
       RedirectHttpOverrides(server.port),
     );
 
@@ -446,15 +446,29 @@ void main() {
       expect(s.sha256ByUrl, {'https://g/site.dat': 'ab'});
       expect(s.changed, isTrue);
       fake.error = null;
-      await c.read(geoProvider.notifier).trust();
+      await c.read(geoProvider.notifier).trust(s.sha256ByUrl);
       expect(fake.trustedCalls, [
         <String, String>{},
         {'https://g/site.dat': 'ab'},
       ]);
       expect(c.read(geoProvider), isA<GeoReady>());
-      // Nothing to trust: no download.
-      await c.read(geoProvider.notifier).trust();
+      // Nothing shown: no download.
+      await c.read(geoProvider.notifier).trust(const {});
       expect(fake.trustedCalls, hasLength(2));
+    });
+
+    test('a review confirmed after a check moved the state on still downloads with the hashes shown', () async {
+      await start();
+      fake.error = const GeodataNeedsTrust({'https://g/site.dat': 'ab'}, changed: false);
+      await c.read(geoProvider.notifier).download();
+      final shown = (c.read(geoProvider) as GeoNeedsTrust).sha256ByUrl;
+      // A lifecycle check while the dialog is open: the kept files are present.
+      fake.filesThere = true;
+      await c.read(geoProvider.notifier).check();
+      expect(c.read(geoProvider), isA<GeoReady>());
+      fake.error = null;
+      await c.read(geoProvider.notifier).trust(shown);
+      expect(fake.trustedCalls.last, {'https://g/site.dat': 'ab'});
     });
 
     test('overlapping checks are one: the download waits for the extraction that runs', () async {

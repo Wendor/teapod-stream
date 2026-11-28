@@ -105,9 +105,18 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> get synced => _synced.future;
   final _synced = Completer<void>();
 
-  /// Native has reported its state at least once (the startup read or an event). Until then the state is the
-  /// initial "disconnected", which may hide a tunnel the tile or boot started.
-  bool get nativeStateKnown => _nativeStateKnown;
+  /// Native confirmed no session runs and Flutter waits for nothing: native reported off (disconnected or error), no
+  /// connect or disconnect is pending, and no stop Flutter asked for is unconfirmed. Not the shown state: a timed-out
+  /// connect shows `error` before native stops, a disconnect deadline shows `disconnected` without native. Until native
+  /// reported once (the startup read or an event), a tunnel the tile or boot started may be running.
+  bool get nativeIdle {
+    final s = _session;
+    return _nativeStateKnown &&
+        (s.native.state == VpnState.disconnected || s.native.state == VpnState.error) &&
+        s.pending == null &&
+        !(s.failure?.stopping ?? false);
+  }
+
   var _nativeStateKnown = false;
 
   /// The config the app started the tunnel with; null — unknown (VPN brought up

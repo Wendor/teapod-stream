@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../core/interfaces/vpn_engine.dart';
 import '../core/models/vpn_config.dart';
 import '../protocols/xray/xray_engine.dart';
 import 'config_provider.dart';
@@ -24,14 +23,10 @@ class PingNotifier extends Notifier<bool> {
   /// Configs never pinged or pinged more than an hour ago (on start, after configs are added).
   Future<void> pingStale() => _ping(stale: true);
 
-  /// A ping may go out now: native reported the VPN down, or the user allowed pings while it is up. A state native
-  /// never reported (its startup read failed) counts as up.
-  bool get allowed {
-    if (ref.read(settingsProvider).value?.pingWhileConnected ?? false) return true;
-    if (!ref.read(vpnProvider.notifier).nativeStateKnown) return false;
-    final vpn = ref.read(vpnProvider).connectionState;
-    return vpn == VpnState.disconnected || vpn == VpnState.error;
-  }
+  /// A ping may go out now: native confirmed no session runs ([VpnNotifier.nativeIdle]), or the user allowed pings
+  /// while the VPN is up.
+  bool get allowed =>
+      (ref.read(settingsProvider).value?.pingWhileConnected ?? false) || ref.read(vpnProvider.notifier).nativeIdle;
 
   Future<bool> _ping({required bool stale}) async {
     // The state native reports, not the initial "disconnected": a tunnel started by the tile or at boot is already up.

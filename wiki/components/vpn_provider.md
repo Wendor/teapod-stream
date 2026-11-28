@@ -179,12 +179,13 @@ buffer (at most 300 points); `statsHistory` events go the same way.
 `pingProvider` (its state: a ping is running; one at a time): `pingAll()` (the configs screen's button) and
 `pingStale()` (on start and after configs are added; never pinged or older than 1 h) ping each `address:port` once
 (`XrayEngine.pingConfig`: ICMP, then TCP) and store the results in one batch (`batchUpdatePingResults`). Pings go
-directly, not through the tunnel, so they run only when `allowed`: after `VpnNotifier.synced`, native reported its
-state (`nativeStateKnown`: the startup read answered or an event came; a failed read leaves it unknown, which counts as
-up — a tunnel started by the tile or at boot may be running) and the session is disconnected or failed — or the user
-turned on `pingWhileConnected` ([security](../security.md)). The gate is checked when a ping starts: probes already
-sent finish (a few seconds) if the VPN comes up meanwhile. Refused, `pingAll()` returns false (the configs screen shows why) and `pingStale()`
-does nothing.
+directly, not through the tunnel, so they run only when `allowed`: after `VpnNotifier.synced`, native confirmed no
+session runs (`VpnNotifier.nativeIdle`) — or the user turned on `pingWhileConnected` ([security](../security.md)).
+`nativeIdle` reads native's snapshot, not the shown state: native reported disconnected or error, no connect or
+disconnect is pending, and no stop Flutter asked for (a timed-out connect) is unconfirmed; until native has reported
+once (a failed startup read leaves it unknown) a tunnel started by the tile or at boot may be running, so it is false.
+The gate is checked when a ping starts: probes already sent finish (a few seconds) if the VPN comes up meanwhile.
+Refused, `pingAll()` returns false (the configs screen shows why) and `pingStale()` does nothing.
 
 ## Native logs
 

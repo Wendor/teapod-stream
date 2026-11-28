@@ -1895,6 +1895,13 @@ void main() {
         expect(st().connectionState, VpnState.error);
         expect(st().error, const AppMessage(MessageCode.vpnConnectTimeout));
         expect(native.named('disconnect'), hasLength(1));
+        // The error is shown before native confirmed the stop: no direct ping yet.
+        expect(c.read(pingProvider.notifier).allowed, isFalse);
+        // Native confirms the stop of that connect.
+        native.state = {'value': 'disconnected', 'attempt': native.lastConnect()['attempt']};
+        n().syncNativeState();
+        async.flushMicrotasks();
+        expect(c.read(pingProvider.notifier).allowed, isTrue);
         c.dispose();
       });
     });

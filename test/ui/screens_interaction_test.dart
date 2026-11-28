@@ -12,7 +12,7 @@ import 'package:teapodstream/ui/screens/configs/configs_screen.dart';
 import 'package:teapodstream/ui/screens/dns_settings_screen.dart';
 import 'package:teapodstream/ui/screens/home/home_screen.dart';
 import 'package:teapodstream/ui/screens/logs_screen.dart';
-import 'package:teapodstream/ui/screens/profiles_screen.dart';
+import 'package:teapodstream/ui/screens/profiles/profiles_screen.dart';
 import 'package:teapodstream/ui/screens/split_tunnel_screen.dart';
 
 import '../helpers/ui_harness.dart';
@@ -109,6 +109,17 @@ void main() {
       expect(find.text('peak ↓ 0.0 Mbit/s'), findsOneWidget);
       await unmount(tester, c);
     });
+  });
+
+  testWidgets('with the VPN up the ping button says why nothing is pinged', (tester) async {
+    final native = await setUpScreenTest(configs: [testConfig('1')], activeId: '1');
+    native.state = {'value': 'connected'};
+    final c = await pumpScreen(tester, const ConfigsScreen());
+    await tester.tap(find.text('ping'));
+    await settle(tester);
+    expect(find.textContaining('Pings go outside the VPN'), findsOneWidget);
+    expect(native.named('ping'), isEmpty);
+    await unmount(tester, c);
   });
 
   testWidgets('configs screen lists standalone configs and subscriptions', (tester) async {

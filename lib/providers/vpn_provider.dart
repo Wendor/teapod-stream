@@ -105,6 +105,25 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> get synced => _synced.future;
   final _synced = Completer<void>();
 
+  /// Native confirmed no session runs and Flutter waits for nothing: native reported off (disconnected or error), no
+  /// connect or disconnect is pending, and no stop Flutter asked for is unconfirmed. Not the shown state: a timed-out
+  /// connect shows `error` before native stops, a disconnect that timed out or failed shows `disconnected` without
+  /// native. Until native reported once (the startup read or an event), a tunnel the tile or boot started may be
+  /// running.
+  bool get nativeIdle {
+    final s = _session;
+    return _nativeStateKnown &&
+        !_stopUnconfirmed &&
+        (s.native.state == VpnState.disconnected || s.native.state == VpnState.error) &&
+        s.pending == null &&
+        !(s.failure?.stopping ?? false);
+  }
+
+  var _nativeStateKnown = false;
+
+  /// [_forceOff] showed `disconnected` without native: true until native itself reports the session off.
+  var _stopUnconfirmed = false;
+
   /// The config the app started the tunnel with; null — unknown (VPN brought up
   /// by the tile/autostart or disconnected). The subscription's effective config may change
   /// after a ping while the tunnel keeps running on the previous one.
@@ -164,6 +183,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     switch (type) {
       case 'state':
         final session = NativeSession.parse(event);
+        _nativeStateKnown = true;
         if (!_applyNative(session)) {
           ref
               .read(logServiceProvider.notifier)
@@ -225,6 +245,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
   /// Applies a native snapshot ([poll] — from `getState`); false — not about the pending connect
   /// ([VpnSession.foreign]).
   bool _applyNative(NativeSession s, {bool poll = false}) {
+    if (s.state == VpnState.disconnected || s.state == VpnState.error) _stopUnconfirmed = false;
     final foreign = _session.foreign(s, poll: poll);
     final next = _session.onNative(s, poll: poll);
     if (foreign) {
@@ -480,6 +501,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     if (_session.pending is! PendingDisconnect) return;
     _deadline?.cancel();
     _deadline = null;
+    _stopUnconfirmed = true;
     _setSession(VpnSession(failure: _session.failure));
   }
 
@@ -489,7 +511,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> syncNativeState() async {
     try {
       final native = await _engine.getVpnState();
-      if (!ref.mounted) return;
+      if (!ref.mounted || native == null) return;
+      _nativeStateKnown = true;
       _applyNative(native, poll: true);
       if (!state.isConnected || state.appliedFingerprint != null) return;
       final s = await ref.read(settingsProvider.future);

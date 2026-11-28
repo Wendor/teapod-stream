@@ -160,7 +160,7 @@ void main() {
         'attempt': 7,
         'error': 'boom',
       };
-      final s = await XrayEngine().getVpnState();
+      final s = (await XrayEngine().getVpnState())!;
       expect(s.state, VpnState.connecting);
       expect(s.reconnecting, isTrue);
       expect(s.attempt, 7);
@@ -183,16 +183,13 @@ void main() {
       };
       for (final e in names.entries) {
         reply = (_) => {'value': e.key};
-        expect((await XrayEngine().getVpnState()).state, e.value, reason: e.key);
+        expect((await XrayEngine().getVpnState())!.state, e.value, reason: e.key);
       }
     });
 
-    test('getVpnState falls back on errors', () async {
+    test('getVpnState is null when native fails: the state is unknown', () async {
       reply = (_) => throw PlatformException(code: 'X');
-      final s = await XrayEngine().getVpnState();
-      expect(s.state, VpnState.disconnected);
-      expect(s.socksPort, 0);
-      expect(s.attempt, 0);
+      expect(await XrayEngine().getVpnState(), isNull);
     });
 
     test('getStats reads nums and defaults', () async {

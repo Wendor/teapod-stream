@@ -36,9 +36,9 @@ says how, and what counts.
   on loopback" (random port and credentials per session). Kept by decision: besides tun2socks (xray Go, sing-box) it
   carries the app's own requests through the tunnel (`TunnelSocks`: subscriptions, geodata, updates, bundles, the IP
   lookup — the app is excluded from TUN, so these go through SOCKS; subscriptions, geodata and bundles retry directly
-  when the tunnel fails, update checks and the IP lookup don't) and the default heartbeat probe, for every core (xray-rust reads TUN itself and keeps it only for those). An in-process path for TUN alone (xray's
-  `core.Dial`, sing-box's own TUN inbound) would leave the listener in place, so it wouldn't change what a scanner
-  sees.
+  when the tunnel fails, update checks and the IP lookup don't) and the default heartbeat probe, for every core
+  (xray-rust reads TUN itself and keeps it only for those). An in-process path for TUN alone (xray's `core.Dial`,
+  sing-box's own TUN inbound) would leave the listener in place, so it wouldn't change what a scanner sees.
 - **Direct pings.** Pinging configs (ICMP + TCP) goes outside the tunnel, so the provider sees the server list.
 - **Debug signing key.** Releases are signed with the build machine's debug key ([CI](components/ci.md#signing)) —
   changing it would break updates for existing users.

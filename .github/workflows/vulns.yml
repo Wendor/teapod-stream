@@ -39,7 +39,31 @@ jobs:
           cache-dependency-path: core/go.sum
       # The patched xray-core the module replaces its dependency with
       - run: ./build.sh prepare
-      - run: go run "$GOVULNCHECK" ./...
+      # The shipped build, not the runner's: Android with cgo through the runner's NDK and the release tags of
+      # build.sh, for both ABIs it builds — the sing-box entry points and the tagged code exist only there. The
+      # scanner is a host binary: `go run` under GOOS=android would cross-compile the scanner itself.
+      - name: govulncheck (android, release tags)
+        run: |
+          go install "$GOVULNCHECK"
+          tags=$(sed -n 's/^TAGS="\(.*\)"/\1/p' build.sh)
+          [[ -n "$tags" ]] || { echo "no TAGS in build.sh"; exit 1; }
+          export CGO_LDFLAGS_ALLOW='-l:libcronet\.a'
+          clang="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for t in arm64:aarch64 amd64:x86_64; do
+            echo "::group::android/${t%%:*}"
+            GOOS=android GOARCH=${t%%:*} CGO_ENABLED=1 CC="$clang/${t#*:}-linux-android21-clang" \
+              "$(go env GOPATH)/bin/govulncheck" -tags "$tags" ./...
+            echo "::endgroup::"
+          done
+      # govulncheck looks advisories up by module path, and the replace makes xray-core's path ./.xray-core: the
+      # pinned upstream version is checked by OSV-Scanner instead (every advisory of the module, reachable or not —
+      # a finding is triaged against patches/xray-core).
+      - name: xray-core (upstream version)
+        run: |
+          version=$(awk '$1=="github.com/xtls/xray-core"{print $2; exit}' go.mod)
+          mkdir -p "$RUNNER_TEMP/xray-core"
+          printf 'module xray-core-pin\n\nrequire github.com/xtls/xray-core %s\n' "$version" > "$RUNNER_TEMP/xray-core/go.mod"
+          go run "$OSV_SCANNER" scan source --lockfile "$RUNNER_TEMP/xray-core/go.mod"
 
   app:
     runs-on: ubuntu-latest

@@ -72,7 +72,7 @@ fails the job; it is triaged in an issue (update, or why it doesn't apply).
 
 | Job | Steps |
 |---|---|
-| `go` | `core/build.sh prepare`, then `govulncheck ./...` in `core/`: vulnerabilities of the Go modules (the patched xray-core, sing-box, tun2socks and the rest) that the code can reach |
+| `go` | `core/build.sh prepare`, then `govulncheck` in `core/` as the AAR is built — `GOOS=android`, cgo through the runner's NDK, the `TAGS` of `core/build.sh`, arm64 and amd64: vulnerabilities of the Go modules (sing-box, tun2socks and the rest) that the shipped code can reach. govulncheck finds advisories by module path, and the `replace` gives xray-core the path `./.xray-core`, so the pinned upstream xray-core version is checked by OSV-Scanner (every advisory of the module; a finding is weighed against `patches/xray-core`) |
 | `app` | `flutter build apk --debug --config-only`, a Gradle lockfile written for the run (an init script locks `releaseRuntimeClasspath`, what ships in the APK; lint, plugin and test classpaths never reach a device), then OSV-Scanner on `pubspec.lock` and `android/app/gradle.lockfile` |
 
 Both tools run with `go run module@version` (versions in the workflow's `env`): the Go checksum database fixes what

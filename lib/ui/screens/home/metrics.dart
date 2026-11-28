@@ -281,8 +281,8 @@ class _SparklineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final upTotal = VpnStats.formatBytes(stats.uploadBytes);
-    final downTotal = VpnStats.formatBytes(stats.downloadBytes);
+    final upTotal = VpnStats.formatBytes(stats.uploadBytes, context.l10n);
+    final downTotal = VpnStats.formatBytes(stats.downloadBytes, context.l10n);
     final duration = VpnStats.formatDuration(stats.connectedDuration);
     final peakStr = peakMbps.toStringAsFixed(1);
 

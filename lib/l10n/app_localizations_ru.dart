@@ -586,6 +586,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get unitMb => 'МБ';
 
   @override
+  String get unitB => 'Б';
+
+  @override
+  String get unitKb => 'КБ';
+
+  @override
+  String get unitGb => 'ГБ';
+
+  @override
+  String get unitTb => 'ТБ';
+
+  @override
   String get commonRetryUpper => 'ПОВТОР';
 
   @override

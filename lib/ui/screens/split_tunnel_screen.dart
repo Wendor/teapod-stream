@@ -71,7 +71,16 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('teapod.stream // apps', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+                  // The address line gives way: the count stays whole on a narrow screen.
+                  Flexible(
+                    child: Text(
+                      'teapod.stream // apps',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Text(
                     l.splitCount(packages.length),
                     style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),

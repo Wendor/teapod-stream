@@ -1100,6 +1100,30 @@ abstract class AppLocalizations {
   /// **'MB'**
   String get unitMb;
 
+  /// No description provided for @unitB.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get unitB;
+
+  /// No description provided for @unitKb.
+  ///
+  /// In en, this message translates to:
+  /// **'KB'**
+  String get unitKb;
+
+  /// No description provided for @unitGb.
+  ///
+  /// In en, this message translates to:
+  /// **'GB'**
+  String get unitGb;
+
+  /// No description provided for @unitTb.
+  ///
+  /// In en, this message translates to:
+  /// **'TB'**
+  String get unitTb;
+
   /// No description provided for @commonRetryUpper.
   ///
   /// In en, this message translates to:

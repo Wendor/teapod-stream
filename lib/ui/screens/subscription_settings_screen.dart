@@ -73,10 +73,16 @@ class _SubscriptionSettingsScreenState extends ConsumerState<SubscriptionSetting
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'teapod.stream // subs',
-                        style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                      // The address line gives way: the refresh status stays on one line, interval included.
+                      Flexible(
+                        child: Text(
+                          'teapod.stream // subs',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                        ),
                       ),
+                      const SizedBox(width: 12),
                       Text(
                         s.subAutoRefresh
                             ? context.l10n.settingsSubAutoRefreshOn(s.subAutoRefreshHours)

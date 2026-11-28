@@ -73,12 +73,17 @@ class _ProfileCard extends StatelessWidget {
                         ),
                       if (profile.readonly) ...[
                         const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(border: Border.all(color: secondary)),
-                          child: Text(
-                            context.l10n.profilesReadonly.toUpperCase(),
-                            style: AppTheme.mono(size: 9, color: secondary, letterSpacing: 1),
+                        // Flexible: at a large text scale the badge shortens, the name keeps its share of the row.
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(border: Border.all(color: secondary)),
+                            child: Text(
+                              context.l10n.profilesReadonly.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTheme.mono(size: 9, color: secondary, letterSpacing: 1),
+                            ),
                           ),
                         ),
                       ],

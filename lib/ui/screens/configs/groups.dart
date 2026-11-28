@@ -493,21 +493,14 @@ class _DataUsageBanner extends StatelessWidget {
 
   const _DataUsageBanner({required this.t, required this.sub});
 
-  String _formatBytes(int bytes) {
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    if (bytes < 1024 * 1024 * 1024 * 1024) return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
-    return '${(bytes / (1024 * 1024 * 1024 * 1024)).toStringAsFixed(2)} TB';
-  }
-
   @override
   Widget build(BuildContext context) {
     final used = (sub.uploadBytes ?? 0) + (sub.downloadBytes ?? 0);
     final total = sub.totalBytes!;
     final percent = (used / total).clamp(0.0, 1.0);
 
-    final usedStr = _formatBytes(used);
-    final totalStr = _formatBytes(total);
+    final usedStr = VpnStats.formatBytes(used, context.l10n);
+    final totalStr = VpnStats.formatBytes(total, context.l10n);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(52, 12, 20, 12),

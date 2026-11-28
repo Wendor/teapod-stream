@@ -121,7 +121,8 @@ void main() {
       activeId: '1',
     );
     final c = await pumpScreen(tester, const ConfigsScreen());
-    expect(find.text('3 configs'), findsOneWidget);
+    // The header counts configs: a subscription's configs are in the list already, the subscription itself is not one.
+    expect(find.text('2 configs'), findsOneWidget);
     expect(find.text('My Sub'), findsOneWidget);
     // [local] is expanded by default, subscriptions are collapsed; a tap collapses.
     expect(find.text('Server 1'), findsOneWidget);

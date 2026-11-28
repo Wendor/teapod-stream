@@ -565,6 +565,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitMb => 'MB';
 
   @override
+  String get unitB => 'B';
+
+  @override
+  String get unitKb => 'KB';
+
+  @override
+  String get unitGb => 'GB';
+
+  @override
+  String get unitTb => 'TB';
+
+  @override
   String get commonRetryUpper => 'RETRY';
 
   @override

@@ -148,7 +148,7 @@ void _profShowImportDialog(BuildContext context, WidgetRef ref, TeapodTokens t) 
               if (!ctx.mounted || !await confirmImportReview(ctx, review) || !ctx.mounted) return;
               Navigator.pop(ctx);
               await ref
-                  .read(vpnProvider.notifier)
+                  .read(vpnSwitcherProvider.notifier)
                   .importProfile(
                     load.bundle,
                     makeReadonly: makeReadonly,
@@ -174,7 +174,7 @@ void _showActionsSheet(BuildContext context, WidgetRef ref, Profile profile, Pro
       t: t,
       onSwitch: () {
         Navigator.pop(ctx);
-        ref.read(vpnProvider.notifier).switchProfile(profile.id);
+        ref.read(vpnSwitcherProvider.notifier).switchProfile(profile.id);
       },
       onRename: () {
         Navigator.pop(ctx);

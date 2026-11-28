@@ -2,13 +2,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/models/profile.dart';
 import '../../../core/services/deeplink_router.dart';
 import '../../../core/models/app_message.dart';
 import '../../../core/services/bundle_loader.dart';
 import '../../../core/services/share_service.dart';
 import '../../../providers/profile_provider.dart';
-import '../../../providers/vpn_provider.dart';
+import '../../../providers/vpn_switcher.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/dialog_parts.dart';
@@ -153,6 +154,6 @@ class _ProfBody extends ConsumerWidget {
 
   void _onProfileTap(BuildContext context, WidgetRef ref, Profile profile, ProfileState state) {
     if (profile.id == state.activeProfileId) return;
-    ref.read(vpnProvider.notifier).switchProfile(profile.id);
+    ref.read(vpnSwitcherProvider.notifier).switchProfile(profile.id);
   }
 }

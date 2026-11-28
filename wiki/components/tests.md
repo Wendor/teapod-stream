@@ -19,11 +19,11 @@ A fix comes with a test that fails without it; a logic change comes with tests o
 |---|---|
 | `test/core/` | models, bundles, `AppSettings`/`SettingsService` (the per-key reader of the migration), storage, subscriptions, updates and release notes, `changelog/` files, deep links, logs, `DeviceService`, `AppMessage` (codes localized per language) |
 | `test/protocols/` | link parsers, Go/Rust/sing-box builders, `XrayEngine` (MethodChannel) |
-| `test/providers/` | `ConfigNotifier`, profiles/settings, `VpnNotifier`, update/geo/ipInfo and small providers |
+| `test/providers/` | `ConfigNotifier`, profiles/settings, `VpnNotifier`, `VpnSwitcher`, `QuickConnectReconciler`, update/geo/ipInfo and small providers |
 | `test/ui/` | smoke of every screen (empty / with data), interactions, deep link dialogs, settings |
 | `test/l10n/` | ARB key and placeholder parity |
 | `test/itest/`, `test/tool/itest/` | logic of the integration-test agent and runner |
-| `test/helpers/` | `local_server.dart` (HTTP(S) server, `RedirectHttpOverrides`), `ui_harness.dart` (`setUpScreenTest`, `pumpScreen` with localization delegates and locale `en`, `settle`, `unmount`, `FakeNative`) |
+| `test/helpers/` | `local_server.dart` (HTTP(S) server, `RedirectHttpOverrides`), `ui_harness.dart` (`setUpScreenTest`, `pumpScreen` with localization delegates and locale `en`, `settle`, `unmount`, `FakeNative`), `vpn_harness.dart` (`setUpVpnHarness`, `boot`, `connected`, `VpnFakeNative` — shared by the `VpnNotifier`, `VpnSwitcher` and `QuickConnectReconciler` tests) |
 | `test/fixtures/` | a self-signed certificate for `127.0.0.1`/`localhost` (TOFU pin tests only) |
 | `android/app/src/test/` | JVM tests |
 

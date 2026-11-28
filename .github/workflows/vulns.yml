@@ -63,16 +63,24 @@ jobs:
           go-version-file: core/go.mod
           cache: false
 
-      # The app has no Gradle lockfile: one is written for this run only, by an init script that locks every
-      # configuration, so OSV-Scanner sees the resolved versions (the AAR from core/ is a local file, not resolved).
+      # The app has no Gradle lockfile: one is written for this run only, by an init script that locks what ships in
+      # the APK (releaseRuntimeClasspath), so OSV-Scanner sees the resolved versions. Lint, plugin and test classpaths
+      # stay out: they never reach a device. The AAR from core/ is a local file, not resolved.
       - name: Gradle lockfile
         run: |
           mkdir -p assets/binaries
           flutter pub get
           flutter build apk --debug --config-only
-          init="$RUNNER_TEMP/lock-all.gradle"
-          echo 'allprojects { dependencyLocking { lockAllConfigurations() } }' > "$init"
-          cd android && ./gradlew --init-script "$init" :app:dependencies --write-locks > /dev/null
+          init="$RUNNER_TEMP/lock-release.gradle"
+          cat > "$init" <<'GRADLE'
+          allprojects {
+            configurations.matching { it.name == 'releaseRuntimeClasspath' }.configureEach {
+              resolutionStrategy.activateDependencyLocking()
+            }
+          }
+          GRADLE
+          cd android && ./gradlew --init-script "$init" :app:dependencies --configuration releaseRuntimeClasspath \
+            --write-locks > /dev/null
 
       - name: OSV-Scanner
         run: go run "$OSV_SCANNER" scan source --lockfile pubspec.lock --lockfile android/app/gradle.lockfile

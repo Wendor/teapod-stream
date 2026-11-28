@@ -34,6 +34,7 @@ import 'package:teapodstream/core/services/tunnel_socks.dart';
 import 'package:teapodstream/core/models/subscription.dart';
 import 'package:teapodstream/core/models/app_message.dart';
 import 'package:teapodstream/core/models/app_settings.dart';
+import 'package:teapodstream/core/models/setting_field.dart';
 import 'package:teapodstream/protocols/xray/xray_engine.dart';
 import 'package:teapodstream/protocols/xray/xray_rust_backend.dart';
 import 'package:teapodstream/providers/config_provider.dart';
@@ -104,6 +105,9 @@ VpnConfig _vision(String id) => VpnConfig(
 class _Native {
   final calls = <MethodCall>[];
   Map<String, Object?> state = {'value': 'disconnected'};
+
+  /// `getState` throws: the native state can't be read.
+  bool getStateFails = false;
   List<String> logs = [];
 
   /// host → latency via `measureOutbound`; null — the server is dead.
@@ -125,6 +129,7 @@ class _Native {
     calls.add(call);
     switch (call.method) {
       case 'getState':
+        if (getStateFails) throw PlatformException(code: 'X');
         return state;
       case 'getAvailableEngines':
         return ['go', 'rust', 'box'];
@@ -1489,6 +1494,52 @@ void main() {
       await c.read(pingProvider.notifier).pingStale();
       expect(native.named('ping'), isEmpty);
     });
+    test('with the VPN up nothing is pinged unless pings while connected are on', () async {
+      native.pingMs = {'ha.example': 30};
+      await connected();
+      native.calls.clear();
+      expect(await c.read(pingProvider.notifier).pingAll(), isFalse);
+      await c.read(pingProvider.notifier).pingStale();
+      expect(native.named('ping'), isEmpty);
+
+      await c.read(settingsProvider.notifier).set(SettingFields.pingWhileConnected, true);
+      expect(await c.read(pingProvider.notifier).pingAll(), isTrue);
+      expect(native.named('ping').map((m) => (m.arguments as Map)['address']), ['ha.example']);
+    });
+
+    test('the kill switch holding traffic and a connect in progress count as up', () async {
+      await boot(configs: [_cfg('a')], activeId: 'a');
+      for (final value in ['blocked', 'connecting']) {
+        emit({'type': 'state', 'value': value});
+        await _settle();
+        expect(c.read(pingProvider.notifier).allowed, isFalse, reason: value);
+      }
+      emit({'type': 'state', 'value': 'disconnected'});
+      await _settle();
+      expect(c.read(pingProvider.notifier).allowed, isTrue);
+    });
+
+    test('a disconnect native failed to confirm keeps pings refused until native reports off', () async {
+      await connected();
+      native.onDisconnect = () => throw PlatformException(code: 'X', message: 'service gone');
+      await n().disconnect();
+      await _settle();
+      expect(st().connectionState, VpnState.disconnected);
+      expect(c.read(pingProvider.notifier).allowed, isFalse);
+      emit({'type': 'state', 'value': 'disconnected'});
+      await _settle();
+      expect(c.read(pingProvider.notifier).allowed, isTrue);
+    });
+
+    test('a native state never read counts as up: a tile- or boot-started tunnel may be running', () async {
+      native.getStateFails = true;
+      await boot(configs: [_cfg('a')], activeId: 'a');
+      expect(await c.read(pingProvider.notifier).pingAll(), isFalse);
+      expect(native.named('ping'), isEmpty);
+      emit({'type': 'state', 'value': 'disconnected'});
+      await _settle();
+      expect(c.read(pingProvider.notifier).allowed, isTrue);
+    });
   });
 
   group('core switch', () {
@@ -1856,6 +1907,13 @@ void main() {
         expect(st().connectionState, VpnState.error);
         expect(st().error, const AppMessage(MessageCode.vpnConnectTimeout));
         expect(native.named('disconnect'), hasLength(1));
+        // The error is shown before native confirmed the stop: no direct ping yet.
+        expect(c.read(pingProvider.notifier).allowed, isFalse);
+        // Native confirms the stop of that connect.
+        native.state = {'value': 'disconnected', 'attempt': native.lastConnect()['attempt']};
+        n().syncNativeState();
+        async.flushMicrotasks();
+        expect(c.read(pingProvider.notifier).allowed, isTrue);
         c.dispose();
       });
     });
@@ -2026,6 +2084,12 @@ void main() {
         expect(st().connectionState, VpnState.disconnecting);
         async.elapse(const Duration(seconds: 2));
         expect(st().connectionState, VpnState.disconnected);
+        // Shown off, not confirmed by native: no direct ping until it reports.
+        expect(c.read(pingProvider.notifier).allowed, isFalse);
+        native.state = {'value': 'disconnected'};
+        n().syncNativeState();
+        async.flushMicrotasks();
+        expect(c.read(pingProvider.notifier).allowed, isTrue);
         c.dispose();
       });
     });

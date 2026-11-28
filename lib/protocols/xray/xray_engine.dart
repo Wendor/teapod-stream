@@ -115,13 +115,14 @@ class XrayEngine {
     return (user: 'u${randomString(8)}', password: randomString(AppConstants.socksAuthPasswordLength));
   }
 
-  /// The native session (for sync on app start and resume); [NativeSession.disconnected] when the call fails.
-  Future<NativeSession> getVpnState() async {
+  /// The native session (for sync on app start and resume); null when the call fails — the state is unknown, not
+  /// "disconnected".
+  Future<NativeSession?> getVpnState() async {
     try {
       final result = await _channel.invokeMethod<Map<Object?, Object?>>('getState');
       if (result != null) return NativeSession.parse(result);
     } catch (_) {}
-    return NativeSession.disconnected;
+    return null;
   }
 
   /// JSON snapshot of tun2socks state (counters, per-connection activity).

@@ -76,7 +76,7 @@ class _CoreSheet extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Text('CORE', style: AppTheme.mono(size: 10, color: t.textMuted)),
+                Text(context.l10n.configsCore.toUpperCase(), style: AppTheme.mono(size: 10, color: t.textMuted)),
               ],
             ),
           ),

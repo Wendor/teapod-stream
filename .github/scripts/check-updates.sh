@@ -44,7 +44,7 @@ newer "$go_pinned" "$go_minor" && add "Go" "$go_pinned" "$go_latest" "\`core/go.
 flutter=$(sed -n 's/^  FLUTTER_VERSION: //p' .github/workflows/ci.yml)
 flutter_latest=$(curl -fsSL https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json \
   | jq -r '.current_release.stable as $h | .releases[] | select(.hash == $h) | .version' | head -1)
-newer "$flutter" "$flutter_latest" && add "Flutter" "$flutter" "$flutter_latest" "\`FLUTTER_VERSION\` in \`ci.yml\`, \`release.yml\` and \`updates.yml\`"
+newer "$flutter" "$flutter_latest" && add "Flutter" "$flutter" "$flutter_latest" "\`FLUTTER_VERSION\` in \`ci.yml\`, \`release.yml\`, \`updates.yml\` and \`vulns.yml\`"
 
 maven_latest() { curl -fsSL "$1" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | grep -E '^[0-9.]+$' | sort -V | tail -1; }
 agp=$(sed -n 's/.*id("com.android.application") version "\(.*\)".*/\1/p' android/settings.gradle.kts)

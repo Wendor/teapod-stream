@@ -11,12 +11,14 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/models/connections_bundle.dart';
 import '../../../core/models/vpn_config.dart';
+import '../../../core/models/vpn_stats.dart';
 import '../../../core/models/pinned_ref.dart';
 import '../../../core/models/subscription.dart';
 import '../../../core/services/subscription_service.dart';
 import '../../../providers/config_provider.dart';
 import '../../../providers/theme_provider.dart';
 import '../../../providers/vpn_provider.dart';
+import '../../../providers/vpn_switcher.dart';
 import '../../../core/interfaces/vpn_engine.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_theme.dart';
@@ -91,13 +93,10 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
           children: [
             _CfgHeaderStrip(
               t: t,
-              total: configStateAsync.maybeWhen(
-                data: (d) => d.configs.length + d.subscriptions.length,
-                orElse: () => 0,
-              ),
+              total: configStateAsync.maybeWhen(data: (d) => d.configs.length, orElse: () => 0),
               isPinging: ref.watch(pingProvider),
               onPing: configStateAsync.maybeWhen(
-                data: (s) => s.configs.isNotEmpty ? () => ref.read(pingProvider.notifier).pingAll() : null,
+                data: (s) => s.configs.isNotEmpty ? () => _ping(context) : null,
                 orElse: () => null,
               ),
             ),
@@ -112,7 +111,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
               onSettings: () => _showSettingsSheet(context, t),
               onSubSettings: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const SubscriptionSettingsScreen(breadcrumbParent: 'configs')),
+                MaterialPageRoute<void>(
+                  builder: (_) => SubscriptionSettingsScreen(breadcrumbParent: context.l10n.tabConfigs),
+                ),
               ),
               onExport: configStateAsync.maybeWhen(
                 data: (s) => s.configs.isNotEmpty ? () => _exportAll(s.configs) : null,
@@ -316,7 +317,7 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        'configs // display',
+                        context.l10n.configsDisplaySettings,
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                     ),
@@ -366,7 +367,7 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
   Future<void> _selectConfig(WidgetRef ref, VpnConfig config) async {
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
-    final reason = await ref.read(vpnProvider.notifier).selectConfig(config);
+    final reason = await ref.read(vpnSwitcherProvider.notifier).selectConfig(config);
     if (reason != null) messenger.showSnackBar(SnackBar(content: Text(reason.localize(l))));
   }
 
@@ -378,7 +379,9 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
       configs: cs.standaloneConfigs,
       subscriptions: cs.subscriptions,
     );
-    await SharePlus.instance.share(ShareParams(text: bundle.toCompactDeeplink(), subject: 'teapod configs'));
+    await SharePlus.instance.share(
+      ShareParams(text: bundle.toCompactDeeplink(), subject: context.l10n.shareConfigsSubject),
+    );
   }
 
   Future<void> _showConfigMenu(BuildContext context, WidgetRef ref, VpnConfig config) async {
@@ -685,6 +688,14 @@ class _ConfigsScreenState extends ConsumerState<ConfigsScreen> {
     } finally {
       if (mounted) setState(() => _isRefreshingAll = false);
     }
+  }
+
+  /// Pings every config; with the VPN up and pings while connected off, says why nothing was pinged.
+  Future<void> _ping(BuildContext context) async {
+    if (await ref.read(pingProvider.notifier).pingAll() || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.configsPingWhileConnectedOff)));
   }
 
   void _openAddConfig(BuildContext context) {

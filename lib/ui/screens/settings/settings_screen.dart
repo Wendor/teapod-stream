@@ -13,8 +13,8 @@ import '../../../core/services/update_service.dart' show UpdateInfo;
 import '../../../core/models/app_settings.dart';
 import '../../../core/models/setting_field.dart';
 import '../logs_screen.dart';
-import '../network_settings_screen.dart';
-import '../profiles_screen.dart';
+import '../network/network_settings_screen.dart';
+import '../profiles/profiles_screen.dart';
 import '../dns_settings_screen.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../providers/theme_provider.dart';
@@ -92,7 +92,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             _SetHeroPanel(
               t: t,
               locked: locked,
-              profileName: profileState?.activeProfile?.name ?? 'default',
+              profileName: profileState?.activeProfile?.name ?? context.l10n.commonDefaultLower,
               profileReadonly: profileReadonly,
             ),
             const ReconnectBanner(),
@@ -167,8 +167,8 @@ class _SettingsBody extends StatelessWidget {
                 child: const _UpdateTile(),
               ),
 
-            // ── 0x10 DIAGNOSTICS ──────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x10', label: 'diagnostics'),
+            // ── Diagnostics ──
+            SetSectionHeader(t: t, label: l.settingsSectionDiagnostics),
             SetRowChev(
               t: t,
               title: l.settingsLogs,
@@ -176,16 +176,16 @@ class _SettingsBody extends StatelessWidget {
               last: true,
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const LogsScreen(breadcrumbParent: 'settings')),
+                MaterialPageRoute<void>(builder: (_) => LogsScreen(breadcrumbParent: l.tabSettings)),
               ),
             ),
 
-            // ── 0x20 APPEARANCE ───────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x20', label: 'appearance'),
+            // ── Appearance ──
+            SetSectionHeader(t: t, label: l.settingsSectionAppearance),
             _AppearanceRows(t: t),
 
-            // ── 0x30 CONNECTION ───────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x30', label: 'connection'),
+            // ── Connection ──
+            SetSectionHeader(t: t, label: l.settingsSectionConnection),
             SetRowToggle(
               t: t,
               title: l.settingsAutoConnect,
@@ -218,6 +218,14 @@ class _SettingsBody extends StatelessWidget {
               locked: locked,
               onChange: (v) => notifier.set(SettingFields.showNotification, v),
             ),
+            SetRowToggle(
+              t: t,
+              title: l.settingsPingWhileConnected,
+              hint: l.settingsPingWhileConnectedHint,
+              value: s.pingWhileConnected,
+              locked: locked,
+              onChange: (v) => notifier.set(SettingFields.pingWhileConnected, v),
+            ),
             SetRowChev(
               t: t,
               title: l.settingsSubscriptions,
@@ -225,18 +233,18 @@ class _SettingsBody extends StatelessWidget {
               last: true,
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (_) => const SubscriptionSettingsScreen(breadcrumbParent: 'settings')),
+                MaterialPageRoute<void>(builder: (_) => SubscriptionSettingsScreen(breadcrumbParent: l.tabSettings)),
               ),
             ),
 
-            // ── 0x40 NETWORK ──────────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x40', label: 'network'),
+            // ── Network ──
+            SetSectionHeader(t: t, label: l.settingsSectionNetwork),
             _CoreOrderList(t: t, settings: s, versions: coreVersions, locked: locked, notifier: notifier),
             SetRowChev(
               t: t,
               title: l.settingsNetwork,
               hint:
-                  'SOCKS ${s.randomPort ? 'random' : s.socksPort} · MTU ${s.mtu}'
+                  'SOCKS ${s.randomPort ? l.settingsRandomPortShort : s.socksPort} · MTU ${s.mtu}'
                   '${s.proxyOnly ? ' · ${l.settingsProxyOnlyShort}' : ''}',
               onTap: () =>
                   Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const NetworkSettingsScreen())),
@@ -249,8 +257,8 @@ class _SettingsBody extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const DnsSettingsScreen())),
             ),
 
-            // ── 0x50 SYSTEM ───────────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x50', label: 'system'),
+            // ── System ──
+            SetSectionHeader(t: t, label: l.settingsSectionSystem),
             _ProfilesRow(t: t),
             const _BatteryRow(),
             SetInlineField(t: t, label: l.settingsUpdateChannel, child: const _UpdateChannelSegment()),
@@ -264,24 +272,24 @@ class _SettingsBody extends StatelessWidget {
                 child: const _UpdateTile(),
               ),
 
-            // ── 0x60 ABOUT ────────────────────────────────────────
-            SetSectionHeader(t: t, addr: '0x60', label: 'about'),
-            _KVRow(t: t, k: 'version', v: version.isEmpty ? '...' : version),
+            // ── About ──
+            SetSectionHeader(t: t, label: l.settingsSectionAbout),
+            _KVRow(t: t, k: l.settingsVersion, v: version.isEmpty ? '...' : version),
             _KVRowTap(
               t: t,
-              k: 'changelog',
+              k: l.settingsChangelog,
               v: l.whatsNewTitle,
               onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen())),
             ),
             _KVRowTap(
               t: t,
-              k: 'licenses',
-              v: 'open-source',
+              k: l.settingsLicenses,
+              v: l.settingsLicensesValue,
               onTap: () => showLicensePage(context: context, applicationName: 'TeapodStream'),
             ),
             _KVRowTap(
               t: t,
-              k: 'source',
+              k: l.settingsSource,
               v: 'github.com/Wendor/teapod-stream',
               onTap: () => launchUrl(
                 Uri.parse('https://github.com/Wendor/teapod-stream'),

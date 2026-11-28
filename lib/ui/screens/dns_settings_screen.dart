@@ -108,7 +108,10 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
                       children: [
                         Text('‹', style: AppTheme.mono(size: 12, color: t.textMuted)),
                         const SizedBox(width: 8),
-                        Text('config', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+                        Text(
+                          context.l10n.tabSettings.toLowerCase(),
+                          style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                        ),
                         const SizedBox(width: 6),
                         Text('/', style: AppTheme.mono(size: 10, color: t.textMuted)),
                         const SizedBox(width: 6),
@@ -172,7 +175,7 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  SetSectionHeader(t: t, addr: '0x05', label: 'mode'),
+                  SetSectionHeader(t: t, label: context.l10n.dnsSectionMode),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
@@ -199,7 +202,7 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
                         SetSegSquare(
                           t: t,
                           value: _dnsMode == DnsMode.proxy ? 'proxy' : 'direct',
-                          opts: const [('proxy', 'VPN'), ('direct', 'DIRECT')],
+                          opts: [('proxy', 'VPN'), ('direct', context.l10n.dnsDirectUpper)],
                           onChanged: (v) => setState(() => _dnsMode = v == 'proxy' ? DnsMode.proxy : DnsMode.direct),
                         ),
                       ],
@@ -231,14 +234,14 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
                         SetSegSquare(
                           t: t,
                           value: _strategy.name,
-                          opts: const [('ipv4Only', 'IPv4'), ('ipv6Only', 'IPv6'), ('auto', 'AUTO')],
+                          opts: [('ipv4Only', 'IPv4'), ('ipv6Only', 'IPv6'), ('auto', context.l10n.coreAuto)],
                           onChanged: (v) =>
                               setState(() => _strategy = DnsQueryStrategy.values.firstWhere((e) => e.name == v)),
                         ),
                       ],
                     ),
                   ),
-                  SetSectionHeader(t: t, addr: '0x10', label: 'preset'),
+                  SetSectionHeader(t: t, label: context.l10n.dnsSectionPreset),
                   for (final p in presets)
                     _DnsPresetRow(
                       t: t,
@@ -248,7 +251,7 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
                       onTap: () => setState(() => _selectedPreset = p['value'] as String),
                     ),
                   if (isCustom) ...[
-                    SetSectionHeader(t: t, addr: '0x20', label: 'custom server'),
+                    SetSectionHeader(t: t, label: context.l10n.dnsSectionCustom),
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
                       decoration: BoxDecoration(

@@ -10,7 +10,6 @@ class _CfgHeaderStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalStr = total.toString().padLeft(2, '0');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
@@ -37,10 +36,16 @@ class _CfgHeaderStrip extends StatelessWidget {
               else if (onPing != null)
                 TapTarget(
                   onTap: onPing,
-                  child: Text('ping', style: AppTheme.mono(size: 10, color: t.accent, letterSpacing: 1)),
+                  child: Text(
+                    context.l10n.configsPingAll,
+                    style: AppTheme.mono(size: 10, color: t.accent, letterSpacing: 1),
+                  ),
                 ),
               const SizedBox(width: 12),
-              Text('total [$totalStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Text(
+                context.l10n.configsCount(total),
+                style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+              ),
             ],
           ),
         ],
@@ -75,9 +80,9 @@ class _CfgTitlePanel extends StatelessWidget {
     return HeroPanel(
       t: t,
       tagline: context.l10n.configsTagline,
-      title: 'CONFIGS',
+      title: context.l10n.configsTitle,
       subtitle: Text(
-        'subs · standalone · imported',
+        context.l10n.configsSubtitle,
         style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
       ),
       trailing: Row(

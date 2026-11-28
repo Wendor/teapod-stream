@@ -28,11 +28,11 @@ class _MetricsGrid extends StatelessWidget {
     return (bits / (1024 * 1024)).toStringAsFixed(2);
   }
 
-  String _bitrateUnit(int bps) {
+  String _bitrateUnit(AppLocalizations l, int bps) {
     final bits = bps * 8;
-    if (bits < 1024) return 'bit/s';
-    if (bits < 1024 * 1024) return 'Kbit/s';
-    return 'Mbit/s';
+    if (bits < 1024) return l.unitBitPerSec;
+    if (bits < 1024 * 1024) return l.unitKbitPerSec;
+    return l.unitMbitPerSec;
   }
 
   @override
@@ -75,7 +75,7 @@ class _MetricsGrid extends StatelessWidget {
                   t: t,
                   label: context.l10n.homePing,
                   value: pingStr,
-                  unit: pingMs != null ? 'ms' : null,
+                  unit: pingMs != null ? context.l10n.unitMs : null,
                   alignRight: true,
                 ),
               ),
@@ -91,7 +91,7 @@ class _MetricsGrid extends StatelessWidget {
                   t: t,
                   label: '↑ ${context.l10n.homeUpload}',
                   value: _bitrateValue(upSpeed),
-                  unit: _bitrateUnit(upSpeed),
+                  unit: _bitrateUnit(context.l10n, upSpeed),
                   borderRight: true,
                 ),
               ),
@@ -100,7 +100,7 @@ class _MetricsGrid extends StatelessWidget {
                   t: t,
                   label: '↓ ${context.l10n.homeDownload}',
                   value: _bitrateValue(downSpeed),
-                  unit: _bitrateUnit(downSpeed),
+                  unit: _bitrateUnit(context.l10n, downSpeed),
                   alignRight: true,
                 ),
               ),
@@ -141,7 +141,7 @@ class _CoreLine extends StatelessWidget {
               style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5),
               children: [
                 TextSpan(
-                  text: '[core] ',
+                  text: '${context.l10n.homeCoreLabel} ',
                   style: AppTheme.mono(size: 10, color: kind == null ? t.warning : t.accent, letterSpacing: 0.5),
                 ),
                 TextSpan(
@@ -180,7 +180,7 @@ class _ManagedWarning extends StatelessWidget {
           style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5),
           children: [
             TextSpan(
-              text: '[managed] ',
+              text: '${context.l10n.homeManagedLabel} ',
               style: AppTheme.mono(size: 10, color: t.warning, letterSpacing: 0.5),
             ),
             TextSpan(text: detail),
@@ -281,8 +281,8 @@ class _SparklineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final upTotal = VpnStats.formatBytes(stats.uploadBytes);
-    final downTotal = VpnStats.formatBytes(stats.downloadBytes);
+    final upTotal = VpnStats.formatBytes(stats.uploadBytes, context.l10n);
+    final downTotal = VpnStats.formatBytes(stats.downloadBytes, context.l10n);
     final duration = VpnStats.formatDuration(stats.connectedDuration);
     final peakStr = peakMbps.toStringAsFixed(1);
 

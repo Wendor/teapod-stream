@@ -210,7 +210,6 @@
   "configsRefresh": "Refresh",
   "configsConfigMenu": "configuration menu",
   "configsNotInSub": "not in subscription",
-  "configsPinned": "pinned",
   "configsPinUnavailable": "unavailable · tap to unpin",
   "configsEmpty": "Add a configuration\nor a subscription",
   "routingSplitOff": "off · all apps through VPN",
@@ -247,15 +246,15 @@
       }
     }
   },
-  "routingGeoMissingHint": "Download the geo databases (geo.data section below)",
+  "routingGeoMissingHint": "Download the geo databases (Geo databases section below)",
   "routingSniffHint": "Requires sniffing (the \"Sniffing\" switch above)",
-  "routingTagline": "ROUTING · SPLIT-TUNNEL",
+  "routingTagline": "ROUTING · APPS",
   "routingSplitTunnel": "Split tunneling",
   "routingLocalNetworks": "Local networks",
   "routingLocalNetworksHint": "Don't tunnel 10/8, 192.168/16",
   "routingAddRegion": "region",
   "routingSniffing": "Sniffing",
-  "routingSniffingHint": "Detect the domain from TLS SNI · needed for domain.suffix and geosite",
+  "routingSniffingHint": "Detect the domain from TLS SNI · needed for domain zone and category rules",
   "routingAddSuffix": "suffix",
   "routingAddCategory": "category",
   "routingAddSite": "site",
@@ -293,9 +292,9 @@
   "geositeGames": "Games",
   "routingCategories": "CATEGORIES",
   "routingGeositeCustomHint": "Category (e.g. geolocation-!cn)",
-  "routingModeAll": "all traffic",
-  "routingModeRules": "by rules",
-  "routingModeMatch": "match only",
+  "routingModeAll": "through VPN",
+  "routingModeRules": "matched direct",
+  "routingModeMatch": "matched via VPN",
   "commonDone": "DONE",
   "geoNotLoaded": "Geo databases not downloaded",
   "geoHttpStatus": "The geo database server answered HTTP {status}",
@@ -314,11 +313,22 @@
       }
     }
   },
+  "geoUnverified": "This source publishes no checksums — review the files before they are installed",
+  "geoChanged": "The files changed since you trusted this source — review them before they are installed",
+  "geoReview": "REVIEW",
+  "geoTrustTitle": "Trust these geo databases?",
+  "geoTrustFirstBody": "The source publishes no checksums, so the app can't verify the files. Install them only if the SHA-256 below is what the source's owner publishes elsewhere. Later downloads must be the same files, or the app asks again.",
+  "geoTrustChangedBody": "These files differ from the ones you trusted before. Geo databases decide which traffic bypasses the VPN: install them only if you expected an update.",
+  "geoTrustButton": "Trust and install",
   "geoDownload": "DOWNLOAD",
   "geoLoaded": "Geo databases downloaded",
   "geoUpdate": "UPDATE",
   "geoDownloading": "Downloading geo databases...",
   "unitMb": "MB",
+  "unitB": "B",
+  "unitKb": "KB",
+  "unitGb": "GB",
+  "unitTb": "TB",
   "commonRetryUpper": "RETRY",
   "geoUpdatedToday": "Updated today",
   "geoUpdatedYesterday": "Updated yesterday",
@@ -350,6 +360,9 @@
   "settingsAutomation": "Automation",
   "settingsAutomationHint": "Tasker/Anubis: CONNECT/DISCONNECT commands and state broadcasts. Any app will be able to turn off the VPN and learn that it is on",
   "settingsNotification": "Notification",
+  "settingsPingWhileConnected": "Ping servers while connected",
+  "settingsPingWhileConnectedHint": "Pings go outside the VPN: the network sees every server in your list",
+  "configsPingWhileConnectedOff": "Pings go outside the VPN and would show the network your server list. Disconnect to ping, or allow it in Settings → Ping servers while connected.",
   "settingsNotificationHint": "Speed and a disconnect button in the shade",
   "settingsBattery": "Battery optimization",
   "settingsBatteryHint": "Let the VPN run in the background without being stopped",
@@ -456,14 +469,14 @@
   "networkMuxTcp": "TCP substreams",
   "networkMuxXudp": "XUDP substreams",
   "networkMuxQuic": "QUIC (UDP/443) via mux",
-  "networkMuxQuicHint": "reject — drop, allow — pass through mux, skip — bypass mux",
+  "networkMuxQuicHint": "DROP — discard it; VIA MUX — send it through mux; BYPASS MUX — send it outside mux",
   "networkProbeType": "Probe type",
-  "networkProbeTypeHint": "SOCKS — HTTP request through SOCKS5 into xray; XRAYDELAY — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)",
+  "networkProbeTypeHint": "SOCKS — HTTP request through SOCKS5 into xray; IN CORE — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)",
   "networkProbeTarget": "Probe target",
   "networkProbeTargetHint": "Where the probe goes. CUSTOM — your own URL below",
   "networkFailureThreshold": "Failures before action",
   "networkFailAction": "When the tunnel is lost",
-  "networkFailActionHint": "RECONNECT — reconnect to the same server; SWITCHCONFIG — move to the fastest live config",
+  "networkFailActionHint": "RECONNECT — reconnect to the same server; SWITCH SERVER — move to the fastest live config",
   "networkSwitchSource": "Where to take a config from",
   "networkSwitchSourceHint": "SUBSCRIPTION — configs of the same subscription; PINNED — pinned ones; ALL — all saved. Candidates are checked with a full measurement through the protocol itself, not a TCP ping",
   "profilesTagline": "MANAGEMENT · PROFILES",
@@ -515,7 +528,7 @@
   "splitTethering": "Tethering through VPN",
   "splitTetheringWarning": "Hotspot traffic is indistinguishable from the traffic of excluded apps. With this option any excluded app can send a request through the VPN and learn the server IP — for example, to report it.\n\nEnable only if you need to share internet through the VPN.",
   "commonEnable": "Enable",
-  "splitTagline": "APPS · SPLIT-TUNNEL",
+  "splitTagline": "APPS · SPLIT TUNNELING",
   "splitSelectedOnly": "{count} selected · only through VPN",
   "@splitSelectedOnly": {
     "placeholders": {
@@ -1024,5 +1037,149 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabHome": "Home",
+  "addTitle": "ADD CONFIG",
+  "addSubscriptionWord": "subscription",
+  "configsTitle": "CONFIGS",
+  "configsSubtitle": "subscriptions · own · imported",
+  "configsNone": "no configs",
+  "configsPingAll": "ping",
+  "configsLocalGroup": "My configs",
+  "configsPinnedGroup": "Pinned",
+  "configsPinLost": "GONE",
+  "serverPickerTitle": "CHOOSE A SERVER",
+  "shareConfigsSubject": "Teapod configs",
+  "subExpiresToday": "expires today",
+  "subTrialRenew": "trial — renew the subscription",
+  "subRenew": "RENEW",
+  "subDataUsage": "traffic used",
+  "homeCoreLabel": "core:",
+  "homeManagedLabel": "server-managed:",
+  "unitBitPerSec": "bit/s",
+  "unitKbitPerSec": "Kbit/s",
+  "unitMbitPerSec": "Mbit/s",
+  "routingRuleCount": "{count, plural, one{{count} rule} other{{count} rules}}",
+  "@routingRuleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routingSummary": "RULES",
+  "routingActive": "ACTIVE",
+  "routingModeAllTitle": "ALL",
+  "routingModeBypassTitle": "EXCEPT",
+  "routingModeOnlyTitle": "ONLY",
+  "routingModeAllExample": "e.g. every site and app → VPN",
+  "routingModeBypassExample": "e.g. with region RU: yandex.ru → direct, youtube.com → VPN",
+  "routingModeOnlyExample": "e.g. with youtube.com listed: youtube.com → VPN, the rest → direct",
+  "routingSectionApps": "Apps",
+  "routingSectionMode": "Mode",
+  "routingSectionRules": "Rules",
+  "routingSectionCategories": "Site categories",
+  "routingSectionSites": "Sites",
+  "routingSectionExtras": "Extras",
+  "routingSectionGeoData": "Geo databases",
+  "routingRegionsTitle": "Regions",
+  "routingSuffixesTitle": "Domain zones",
+  "routingCategoriesTitle": "Categories",
+  "routingSitesTitle": "Sites",
+  "routingKillSwitch": "Kill switch",
+  "geoSourceTitle": "GEO DATABASE SOURCE",
+  "geoGeoipUrl": "GEOIP FILE URL",
+  "geoGeositeUrl": "GEOSITE FILE URL",
+  "splitTitle": "APPS",
+  "splitCount": "{count} selected",
+  "@splitCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dnsSectionMode": "Mode",
+  "dnsSectionPreset": "Server",
+  "dnsSectionCustom": "Custom server",
+  "dnsDirectUpper": "DIRECT",
+  "logsTitle": "LOGS",
+  "logsCount": "{count, plural, one{{count} line} other{{count} lines}}",
+  "@logsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logsLast": "last {time}",
+  "@logsLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logsLive": "live",
+  "logsPaused": "paused",
+  "logsFilterAll": "ALL",
+  "logsAutoScroll": "auto-scroll",
+  "logsScrollPaused": "paused — tap to resume",
+  "subsTitle": "SUBSCRIPTIONS",
+  "subsSectionRefresh": "Refresh",
+  "subsSectionIdentity": "Identification",
+  "subsHwid": "Device ID (HWID)",
+  "settingsTitle": "SETTINGS",
+  "settingsTitleLocked": "LOCKED",
+  "settingsStateLocked": "read-only",
+  "settingsStateOpen": "editable",
+  "settingsSectionDiagnostics": "Diagnostics",
+  "settingsSectionAppearance": "Appearance",
+  "settingsSectionConnection": "Connection",
+  "settingsSectionNetwork": "Network",
+  "settingsSectionSystem": "System",
+  "settingsSectionAbout": "About",
+  "settingsRandomPortShort": "random",
+  "settingsVersion": "Version",
+  "settingsChangelog": "Changes",
+  "settingsLicenses": "Licenses",
+  "settingsLicensesValue": "open source",
+  "settingsSource": "Source code",
+  "updateChannelStable": "STABLE",
+  "updateChannelBeta": "BETA",
+  "networkTitle": "NETWORK",
+  "networkSectionSocks": "SOCKS proxy",
+  "networkSectionTraffic": "Traffic",
+  "networkSectionTun": "VPN interface",
+  "networkSectionDpi": "DPI evasion",
+  "networkSectionMux": "Multiplexing",
+  "networkSectionHeartbeat": "Connection check",
+  "networkUdp": "UDP traffic",
+  "networkIcmp": "Ping (ICMP)",
+  "networkFingerprint": "TLS fingerprint",
+  "networkFingerprintDefault": "DEFAULT",
+  "networkMux": "Mux",
+  "networkProbeInCore": "IN CORE",
+  "networkProbePassive": "PASSIVE",
+  "networkTargetCustom": "CUSTOM",
+  "networkFailReconnect": "RECONNECT",
+  "networkFailSwitch": "SWITCH SERVER",
+  "networkSourceSubscription": "SUBSCRIPTION",
+  "networkSourcePinned": "PINNED",
+  "networkSourceAll": "ALL",
+  "networkMuxQuicReject": "DROP",
+  "networkMuxQuicAllow": "VIA MUX",
+  "networkMuxQuicSkip": "BYPASS MUX",
+  "profilesTitle": "PROFILES",
+  "profilesActiveBadge": "ACTIVE",
+  "profilesCount": "{count, plural, one{{count} profile} other{{count} profiles}}",
+  "@profilesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routingAdBlockHint": "blocks geosite:category-ads-all and geosite:win-spy",
+  "unitMs": "ms"
 }

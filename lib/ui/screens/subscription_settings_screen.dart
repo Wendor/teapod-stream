@@ -77,24 +77,32 @@ class _SubscriptionSettingsScreenState extends ConsumerState<SubscriptionSetting
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'teapod.stream // subs',
-                        style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                      // The address line gives way: the refresh status stays on one line, interval included.
+                      Flexible(
+                        child: Text(
+                          'teapod.stream // subs',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                        ),
                       ),
+                      const SizedBox(width: 12),
                       Text(
-                        s.subAutoRefresh ? 'auto [${s.subAutoRefreshHours}h]' : 'auto [off]',
+                        s.subAutoRefresh
+                            ? context.l10n.settingsSubAutoRefreshOn(s.subAutoRefreshHours)
+                            : context.l10n.settingsSubAutoRefreshOff,
                         style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                       ),
                     ],
                   ),
                 ),
-                BreadcrumbBar(t: t, parent: widget.breadcrumbParent, current: 'subscriptions'),
-                HeroPanel(t: t, tagline: context.l10n.subsTagline, title: 'SUBS'),
+                BreadcrumbBar(t: t, parent: widget.breadcrumbParent, current: context.l10n.settingsSubscriptions),
+                HeroPanel(t: t, tagline: context.l10n.subsTagline, title: context.l10n.subsTitle),
                 Expanded(
                   child: ListView(
                     padding: EdgeInsets.zero,
                     children: [
-                      SetSectionHeader(t: t, addr: '0x10', label: 'refresh'),
+                      SetSectionHeader(t: t, label: context.l10n.subsSectionRefresh),
                       SetRowToggle(
                         t: t,
                         title: context.l10n.subsAutoRefresh,
@@ -118,10 +126,10 @@ class _SubscriptionSettingsScreenState extends ConsumerState<SubscriptionSetting
                             onChanged: (v) => _set(SettingFields.subAutoRefreshHours, int.parse(v)),
                           ),
                         ),
-                      SetSectionHeader(t: t, addr: '0x20', label: 'identity'),
+                      SetSectionHeader(t: t, label: context.l10n.subsSectionIdentity),
                       SetRowToggle(
                         t: t,
-                        title: 'HWID',
+                        title: context.l10n.subsHwid,
                         hint: context.l10n.subsHwidHint,
                         value: s.hwidEnabled,
                         locked: locked,

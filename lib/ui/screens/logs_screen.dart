@@ -110,7 +110,6 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
     final filtered = _filters.isEmpty ? logs : logs.where((e) => _filters.contains(e.level)).toList();
 
     final lastTs = logs.isNotEmpty ? _fmtTs(logs.last.timestamp) : '--:--:--';
-    final bufStr = logs.length.toString().padLeft(4, '0');
 
     final errCount = logs.where((e) => e.level == LogLevel.error).length;
     final wrnCount = logs.where((e) => e.level == LogLevel.warning).length;
@@ -135,22 +134,28 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text('teapod.stream // logs', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-                  Text('buf[$bufStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+                  Text(
+                    context.l10n.logsCount(logs.length),
+                    style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                  ),
                 ],
               ),
             ),
-            if (widget.breadcrumbParent != null) BreadcrumbBar(t: t, parent: widget.breadcrumbParent!, current: 'logs'),
+            if (widget.breadcrumbParent != null)
+              BreadcrumbBar(t: t, parent: widget.breadcrumbParent!, current: context.l10n.settingsLogs),
 
             // ── Hero panel ──────────────────────────────────────
             HeroPanel(
               t: t,
               tagline: context.l10n.logsTagline,
-              title: 'LOGS',
+              title: context.l10n.logsTitle,
               subtitle: Row(
                 children: [
-                  Text(
-                    'last $lastTs · ${logsEnabled ? 'stream live' : 'stream paused'}',
-                    style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
+                  Flexible(
+                    child: Text(
+                      '${context.l10n.logsLast(lastTs)} · ${logsEnabled ? context.l10n.logsLive : context.l10n.logsPaused}',
+                      style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   _PulseDot(color: logsEnabled ? t.accent : t.textMuted),
@@ -194,7 +199,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                   children: [
                     _FilterTab(
                       t: t,
-                      label: 'ALL',
+                      label: context.l10n.logsFilterAll,
                       count: logs.length,
                       active: _filters.isEmpty,
                       color: t.text,
@@ -264,7 +269,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
               child: filtered.isEmpty
                   ? Center(
                       child: Text(
-                        '[ stream empty ]',
+                        context.l10n.logsEmpty,
                         style: AppTheme.mono(size: 12, color: t.textMuted, letterSpacing: 1),
                       ),
                     )
@@ -330,7 +335,7 @@ class _LogsScreenState extends ConsumerState<LogsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      _autoScroll ? '● auto-scroll' : '○ paused — tap to resume',
+                      _autoScroll ? '● ${context.l10n.logsAutoScroll}' : '○ ${context.l10n.logsScrollPaused}',
                       style: AppTheme.mono(size: 10, color: _autoScroll ? t.accent : t.textMuted, letterSpacing: 1),
                     ),
                     Text(

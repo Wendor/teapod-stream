@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 class SpeedPoint {
   final int uploadSpeed;
   final int downloadSpeed;
@@ -51,13 +53,15 @@ class VpnStats {
     );
   }
 
-  static String formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    if (bytes < 1024 * 1024 * 1024) {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-    return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
+  /// [l] defaults to [L10n.current]; units are localized text.
+  static String formatBytes(int bytes, [AppLocalizations? l]) {
+    final u = l ?? L10n.current;
+    const k = 1024;
+    if (bytes < k) return '$bytes ${u.unitB}';
+    if (bytes < k * k) return '${(bytes / k).toStringAsFixed(1)} ${u.unitKb}';
+    if (bytes < k * k * k) return '${(bytes / (k * k)).toStringAsFixed(1)} ${u.unitMb}';
+    if (bytes < k * k * k * k) return '${(bytes / (k * k * k)).toStringAsFixed(2)} ${u.unitGb}';
+    return '${(bytes / (k * k * k * k)).toStringAsFixed(2)} ${u.unitTb}';
   }
 
   static String formatSpeed(int bps) {

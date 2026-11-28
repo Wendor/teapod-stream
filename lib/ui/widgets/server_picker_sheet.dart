@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/vpn_config.dart';
 import '../../l10n/l10n.dart';
 import '../../providers/config_provider.dart';
-import '../../providers/vpn_provider.dart';
+import '../../providers/vpn_switcher.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'pressable.dart';
@@ -30,7 +30,7 @@ class _ServerPickerSheet extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final route = ModalRoute.of(context);
     final l = context.l10n;
-    final reason = await ref.read(vpnProvider.notifier).selectConfig(c);
+    final reason = await ref.read(vpnSwitcherProvider.notifier).selectConfig(c);
     if (reason != null) {
       messenger.showSnackBar(SnackBar(content: Text(reason.localize(l))));
     } else if (context.mounted && (route?.isCurrent ?? false)) {
@@ -48,8 +48,8 @@ class _ServerPickerSheet extends ConsumerWidget {
     final pinned = cs.resolvedPins.where((e) => e.$2 != null).map((e) => e.$2!).toList();
 
     final sections = <(String, List<VpnConfig>)>[
-      if (pinned.isNotEmpty) ('[pinned]', pinned),
-      if (cs.standaloneConfigs.isNotEmpty) ('[local]', cs.standaloneConfigs),
+      if (pinned.isNotEmpty) (context.l10n.configsPinnedGroup, pinned),
+      if (cs.standaloneConfigs.isNotEmpty) (context.l10n.configsLocalGroup, cs.standaloneConfigs),
       for (final sub in cs.subscriptions)
         if ((cs.configsBySubscription[sub.id] ?? []).isNotEmpty) (sub.name, cs.configsBySubscription[sub.id]!),
     ];
@@ -66,7 +66,7 @@ class _ServerPickerSheet extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'select // server',
+                      context.l10n.serverPickerTitle,
                       style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
                     ),
                   ),
@@ -155,7 +155,7 @@ class _PickerRow extends StatelessWidget {
                   ),
                   if (ping != null) ...[
                     const SizedBox(width: 8),
-                    Text('${ping}ms', style: AppTheme.mono(size: 11, color: t.accent)),
+                    Text('$ping ${context.l10n.unitMs}', style: AppTheme.mono(size: 11, color: t.accent)),
                   ],
                 ],
               ),

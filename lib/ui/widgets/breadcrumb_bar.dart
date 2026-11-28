@@ -11,6 +11,14 @@ class BreadcrumbBar extends StatelessWidget {
 
   const BreadcrumbBar({super.key, required this.t, required this.parent, required this.current, this.onBack});
 
+  /// Lower case for the path look; an acronym (QR, DNS) keeps its casing. One line: a long word is cut, not broken.
+  static Widget _label(String text, Color color) => Text(
+    text.split(' ').map((w) => w.length > 1 && w == w.toUpperCase() ? w : w.toLowerCase()).join(' '),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: AppTheme.mono(size: 10, color: color, letterSpacing: 1),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -29,11 +37,11 @@ class BreadcrumbBar extends StatelessWidget {
             children: [
               Text('‹', style: AppTheme.mono(size: 12, color: t.textMuted)),
               const SizedBox(width: 8),
-              Text(parent, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Flexible(child: _label(parent, t.textMuted)),
               const SizedBox(width: 6),
               Text('/', style: AppTheme.mono(size: 10, color: t.textMuted)),
               const SizedBox(width: 6),
-              Text(current, style: AppTheme.mono(size: 10, color: t.text, letterSpacing: 1)),
+              Flexible(child: _label(current, t.text)),
             ],
           ),
         ),

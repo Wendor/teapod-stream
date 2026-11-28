@@ -18,7 +18,7 @@ import 'package:teapodstream/providers/profile_provider.dart';
 import 'package:teapodstream/providers/settings_provider.dart';
 import 'package:teapodstream/providers/vpn_provider.dart';
 import 'package:teapodstream/ui/screens/home/home_screen.dart';
-import 'package:teapodstream/ui/screens/profiles_screen.dart';
+import 'package:teapodstream/ui/screens/profiles/profiles_screen.dart';
 
 import '../helpers/local_server.dart';
 import '../helpers/ui_harness.dart';
@@ -191,7 +191,7 @@ void main() {
     final c = await pumpScreen(tester, const HomeScreen());
     await tester.tap(find.text('Server 1').first);
     await settle(tester);
-    expect(find.text('select // server'), findsOneWidget);
+    expect(find.text('CHOOSE A SERVER'), findsOneWidget);
     await tester.tap(find.text('Server 2').last);
     await settle(tester);
     expect(c.read(configProvider).value!.activeConfigId, '2');

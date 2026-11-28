@@ -62,7 +62,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            BreadcrumbBar(t: t, parent: 'add', current: 'qr'),
+            BreadcrumbBar(t: t, parent: context.l10n.configsAdd, current: context.l10n.qrTitle),
             Expanded(
               child: _error != null
                   ? _CameraError(

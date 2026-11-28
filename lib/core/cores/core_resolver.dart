@@ -22,6 +22,16 @@ class CoreResolution {
 
   const CoreResolution(this.backend, this.verdicts, {this.pinned = false});
 
+  /// For the log: the core that runs the profile and why the cores above it were skipped.
+  String get summary {
+    final skipped = [
+      for (final v in verdicts.takeWhile((v) => v.reason != null))
+        if (v.reason != CoreResolver.disabledReason) '${v.kind.displayName}: ${v.reason}',
+    ];
+    return '${backend!.kind.displayName}${pinned ? ' (pinned)' : ''}'
+        '${skipped.isEmpty ? '' : ' — skipped: ${skipped.join('; ')}'}';
+  }
+
   /// Why the profile won't start; null — it will. A reason from the core
   /// itself beats "disabled"/"doesn't load".
   AppMessage? get reason {

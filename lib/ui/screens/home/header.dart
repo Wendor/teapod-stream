@@ -29,7 +29,7 @@ class _HeaderStrip extends StatelessWidget {
             label: context.l10n.homeLogs,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(builder: (_) => const LogsScreen(breadcrumbParent: 'home')),
+              MaterialPageRoute<void>(builder: (_) => LogsScreen(breadcrumbParent: context.l10n.tabHome)),
             ),
             child: Container(
               width: 28,

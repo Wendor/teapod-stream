@@ -49,16 +49,21 @@ jobs:
           [[ -n "$tags" ]] || { echo "no TAGS in build.sh"; exit 1; }
           export CGO_LDFLAGS_ALLOW='-l:libcronet\.a'
           clang="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          # Both ABIs report before the step fails.
+          failed=0
           for t in arm64:aarch64 amd64:x86_64; do
             echo "::group::android/${t%%:*}"
             GOOS=android GOARCH=${t%%:*} CGO_ENABLED=1 CC="$clang/${t#*:}-linux-android21-clang" \
-              "$(go env GOPATH)/bin/govulncheck" -tags "$tags" ./...
+              "$(go env GOPATH)/bin/govulncheck" -tags "$tags" ./... || failed=1
             echo "::endgroup::"
           done
+          exit "$failed"
       # govulncheck looks advisories up by module path, and the replace makes xray-core's path ./.xray-core: the
       # pinned upstream version is checked by OSV-Scanner instead (every advisory of the module, reachable or not —
       # a finding is triaged against patches/xray-core).
       - name: xray-core (upstream version)
+        # Also after govulncheck findings: the run reports every check.
+        if: ${{ !cancelled() }}
         run: |
           version=$(awk '$1=="github.com/xtls/xray-core"{print $2; exit}' go.mod)
           mkdir -p "$RUNNER_TEMP/xray-core"

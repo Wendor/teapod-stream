@@ -90,6 +90,9 @@ VpnConfig visionCfg(String id) => VpnConfig(
 class VpnFakeNative {
   final calls = <MethodCall>[];
   Map<String, Object?> state = {'value': 'disconnected'};
+
+  /// `getState` throws: the native state can't be read.
+  bool getStateFails = false;
   List<String> logs = [];
 
   /// host → latency via `measureOutbound`; null — the server is dead.
@@ -111,6 +114,7 @@ class VpnFakeNative {
     calls.add(call);
     switch (call.method) {
       case 'getState':
+        if (getStateFails) throw PlatformException(code: 'X');
         return state;
       case 'getAvailableEngines':
         return ['go', 'rust', 'box'];

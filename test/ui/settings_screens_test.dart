@@ -11,9 +11,10 @@ import 'package:teapodstream/core/services/profile_storage_service.dart';
 import 'package:teapodstream/core/models/app_settings.dart';
 import 'package:teapodstream/core/services/update_service.dart';
 import 'package:teapodstream/providers/profile_provider.dart';
+import 'package:teapodstream/providers/geo_provider.dart';
 import 'package:teapodstream/providers/settings_provider.dart';
 import 'package:teapodstream/providers/update_provider.dart';
-import 'package:teapodstream/ui/screens/network_settings_screen.dart';
+import 'package:teapodstream/ui/screens/network/network_settings_screen.dart';
 import 'package:teapodstream/ui/screens/routing/routing_screen.dart';
 import 'package:teapodstream/ui/screens/settings/settings_screen.dart';
 import 'package:teapodstream/ui/screens/subscription_settings_screen.dart';
@@ -35,6 +36,18 @@ Future<void> _tapRow(WidgetTester tester, String title) async {
 
 AppSettings _settings(ProviderContainer c) => c.read(settingsProvider).value!;
 
+class _FixedGeo extends GeoNotifier {
+  final GeoState fixed;
+  final trusted = <Map<String, String>>[];
+  _FixedGeo(this.fixed);
+
+  @override
+  GeoState build() => fixed;
+
+  @override
+  Future<void> trust(Map<String, String> shown) async => trusted.add(shown);
+}
+
 class _FixedUpdate extends UpdateNotifier {
   final UpdateState fixed;
   _FixedUpdate(this.fixed);
@@ -48,6 +61,12 @@ void main() {
     testWidgets('lists cores by priority with versions; ↑ and switches are saved', (tester) async {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const SettingsScreen());
+      // The rows above push the core list below the fold.
+      await tester.scrollUntilVisible(
+        find.text(CoreKind.xrayRust.displayName),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       for (final kind in CoreKind.values) {
         expect(find.text(kind.displayName), findsOneWidget, reason: kind.name);
       }
@@ -79,6 +98,11 @@ void main() {
     testWidgets('taps before a rebuild each apply to the current order and switches', (tester) async {
       await setUpScreenTest();
       final c = await pumpScreen(tester, const SettingsScreen());
+      await tester.scrollUntilVisible(
+        find.text(CoreKind.xrayRust.displayName),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.ensureVisible(find.bySemanticsLabel('move sing-box up'));
       await settle(tester);
       // No pump between the taps: both still see the rendered order [Go, sing-box, Rust].
@@ -306,6 +330,30 @@ void main() {
       await unmount(tester, c);
     });
 
+    testWidgets('files of an unverified source are shown before they are trusted', (tester) async {
+      await setUpScreenTest();
+      final geo = _FixedGeo(GeoNeedsTrust(const {'https://geo.test/geosite.dat': 'ab12'}, changed: true));
+      final c = await pumpScreen(tester, const RoutingScreen(), overrides: [geoProvider.overrideWith(() => geo)]);
+      const label = 'The files changed since you trusted this source — review them before they are installed';
+      await tester.scrollUntilVisible(find.text(label), 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('REVIEW'));
+      await settle(tester);
+      expect(find.text('Trust these geo databases?'), findsOneWidget);
+      expect(find.text('https://geo.test/geosite.dat'), findsOneWidget);
+      expect(find.text('sha256 ab12'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      expect(geo.trusted, isEmpty);
+      await tester.tap(find.text('REVIEW'));
+      await settle(tester);
+      await tester.tap(find.text('Trust and install'));
+      await settle(tester);
+      expect(geo.trusted, [
+        {'https://geo.test/geosite.dat': 'ab12'},
+      ]);
+      await unmount(tester, c);
+    });
+
     testWidgets('a custom geodata source is labelled from ARB', (tester) async {
       await setUpScreenTest(
         settings: const AppSettings(geoipUrl: 'https://geo.test/geoip.dat', geositeUrl: 'https://geo.test/geosite.dat'),
@@ -327,6 +375,8 @@ void main() {
       expect(_settings(c).automationEnabled, isTrue);
       await _tapRow(tester, 'Notification');
       expect(_settings(c).showNotification, isFalse);
+      await _tapRow(tester, 'Ping servers while connected');
+      expect(_settings(c).pingWhileConnected, isTrue);
       await unmount(tester, c);
     });
 

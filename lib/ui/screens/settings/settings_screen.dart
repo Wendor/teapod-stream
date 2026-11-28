@@ -12,8 +12,8 @@ import '../../../core/services/update_service.dart' show UpdateInfo;
 import '../../../core/models/app_settings.dart';
 import '../../../core/models/setting_field.dart';
 import '../logs_screen.dart';
-import '../network_settings_screen.dart';
-import '../profiles_screen.dart';
+import '../network/network_settings_screen.dart';
+import '../profiles/profiles_screen.dart';
 import '../dns_settings_screen.dart';
 import '../../../providers/settings_provider.dart';
 import '../../../providers/theme_provider.dart';
@@ -213,6 +213,14 @@ class _SettingsBody extends StatelessWidget {
               value: s.showNotification,
               locked: locked,
               onChange: (v) => notifier.set(SettingFields.showNotification, v),
+            ),
+            SetRowToggle(
+              t: t,
+              title: l.settingsPingWhileConnected,
+              hint: l.settingsPingWhileConnectedHint,
+              value: s.pingWhileConnected,
+              locked: locked,
+              onChange: (v) => notifier.set(SettingFields.pingWhileConnected, v),
             ),
             SetRowChev(
               t: t,

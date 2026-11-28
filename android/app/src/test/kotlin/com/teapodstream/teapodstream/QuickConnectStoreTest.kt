@@ -72,6 +72,38 @@ class QuickConnectStoreTest {
     }
 
     @Test
+    fun anEncryptedFileWithADamagedMarkerReadsAsNothingSavedAndIsRemoved() {
+        store.save("{config}", params, tileName = "Oslo")
+        for (name in listOf(QuickConnectStore.CONFIG, QuickConnectStore.TILE_NAME)) {
+            val f = File(dir, name)
+            f.writeBytes(f.readBytes().also { it[0] = 1 })
+        }
+        assertNull(store.config())
+        assertNull(store.tileName())
+        assertFalse(File(dir, QuickConnectStore.CONFIG).exists())
+        assertFalse(File(dir, QuickConnectStore.TILE_NAME).exists())
+    }
+
+    @Test
+    fun aPlainTileNameOfAnOlderVersionIsRead() {
+        File(dir, QuickConnectStore.TILE_NAME).writeText("Осло")
+        assertEquals("Осло", store.tileName())
+    }
+
+    @Test
+    fun aKeystoreErrorOfTheMomentKeepsTheFiles() {
+        store.save("{config}", params)
+        val failing = object : StoreCipher by TestStoreCipher {
+            override fun decrypt(data: ByteArray, aad: ByteArray): ByteArray =
+                throw java.security.ProviderException("keystore busy")
+        }
+        assertNull(QuickConnectStore(dir, failing).params())
+        assertNull(QuickConnectStore(dir, failing).config())
+        assertEquals("{config}", store.config())
+        assertEquals(params, store.params())
+    }
+
+    @Test
     fun tileNameIsSavedRemovedByABlankOneAndCleared() {
         store.saveTileName("Oslo")
         assertEquals("Oslo", store.tileName())

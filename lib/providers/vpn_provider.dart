@@ -6,11 +6,9 @@ import 'package:permission_handler/permission_handler.dart';
 import '../core/interfaces/vpn_engine.dart';
 import '../core/models/vpn_config.dart';
 import '../core/models/connection_fingerprint.dart';
-import '../core/models/core_kind.dart';
 import '../core/models/vpn_log_entry.dart';
 import '../core/services/log_service.dart';
 import '../core/models/app_settings.dart';
-import '../core/services/tunnel_socks.dart';
 import '../protocols/xray/xray_engine.dart';
 import '../core/cores/core_backend.dart';
 import '../core/cores/core_resolver.dart';
@@ -20,79 +18,10 @@ import 'geo_provider.dart';
 import 'settings_provider.dart';
 import 'config_provider.dart';
 import 'vpn_session.dart';
+import 'vpn_status.dart';
+
+export 'vpn_status.dart';
 import '../core/models/app_message.dart';
-
-/// What [vpnProvider] publishes: the connection state with its reason and, while connected, the session's SOCKS
-/// endpoint and the fingerprint of the settings it runs with.
-class VpnStatus {
-  final VpnState connectionState;
-  final AppMessage? error;
-
-  /// When the running session connected (native's `connectedAtMs`; reconnects keep it); null — not connected.
-  final DateTime? connectedAt;
-  final int activeSocksPort;
-  final String activeSocksUser;
-  final String activeSocksPassword;
-
-  /// Fingerprint of the settings the current connection was established with.
-  /// null — no active connection or the fingerprint is unknown.
-  final String? appliedFingerprint;
-
-  const VpnStatus({
-    this.connectionState = VpnState.disconnected,
-    this.error,
-    this.connectedAt,
-    this.activeSocksPort = 0,
-    this.activeSocksUser = '',
-    this.activeSocksPassword = '',
-    this.appliedFingerprint,
-  });
-
-  bool get isConnected => connectionState == VpnState.connected;
-  bool get isConnecting => connectionState == VpnState.connecting;
-  bool get isDisconnecting => connectionState == VpnState.disconnecting;
-  bool get isBlocked => connectionState == VpnState.blocked;
-  bool get isError => connectionState == VpnState.error;
-  bool get isBusy => isConnecting || isDisconnecting;
-
-  /// No session and none starting or stopping: off, or the last one failed.
-  bool get isIdle => connectionState == VpnState.disconnected || connectionState == VpnState.error;
-
-  /// Tunnel SOCKS for the app's own downloads; null — VPN not connected.
-  TunnelSocks? get tunnelSocks =>
-      isConnected && activeSocksPort > 0 ? TunnelSocks(activeSocksPort, activeSocksUser, activeSocksPassword) : null;
-
-  /// The fingerprint; the connection state and its reason come only from [VpnSession.view].
-  VpnStatus copyWith({String? appliedFingerprint}) {
-    return VpnStatus(
-      connectionState: connectionState,
-      error: error,
-      connectedAt: connectedAt,
-      activeSocksPort: activeSocksPort,
-      activeSocksUser: activeSocksUser,
-      activeSocksPassword: activeSocksPassword,
-      appliedFingerprint: appliedFingerprint ?? this.appliedFingerprint,
-    );
-  }
-}
-
-/// Tunnel SOCKS for own downloads (subscriptions, geo databases); null — VPN not connected.
-/// [VpnNotifier] fills it rather than it watching [vpnProvider]: configProvider reads it, and
-/// vpnProvider depends on configProvider through activeCoreProvider — a watch would close a cycle.
-final tunnelSocksProvider = NotifierProvider<TunnelSocksNotifier, TunnelSocks?>(TunnelSocksNotifier.new);
-
-class TunnelSocksNotifier extends Notifier<TunnelSocks?> {
-  @override
-  TunnelSocks? build() => null;
-
-  /// Only a real change is written: the first call comes while vpnProvider is built inside a widget build, where
-  /// notifying other providers isn't allowed.
-  void set(TunnelSocks? socks) {
-    final cur = state;
-    if (cur?.port == socks?.port && cur?.user == socks?.user && cur?.password == socks?.password) return;
-    state = socks;
-  }
-}
 
 class VpnNotifier extends Notifier<VpnStatus> {
   late final XrayEngine _engine;
@@ -104,24 +33,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
   Future<void> get synced => _synced.future;
   final _synced = Completer<void>();
 
-  /// Native confirmed no session runs and Flutter waits for nothing: native reported off (disconnected or error), no
-  /// connect or disconnect is pending, and no stop Flutter asked for is unconfirmed. Not the shown state: a timed-out
-  /// connect shows `error` before native stops, a disconnect that timed out or failed shows `disconnected` without
-  /// native. Until native reported once (the startup read or an event), a tunnel the tile or boot started may be
-  /// running.
-  bool get nativeIdle {
-    final s = _session;
-    return _nativeStateKnown &&
-        !_stopUnconfirmed &&
-        (s.native.state == VpnState.disconnected || s.native.state == VpnState.error) &&
-        s.pending == null &&
-        !(s.failure?.stopping ?? false);
-  }
-
-  var _nativeStateKnown = false;
-
-  /// [_forceOff] showed `disconnected` without native: true until native itself reports the session off.
-  var _stopUnconfirmed = false;
+  /// Native confirmed no session runs and Flutter waits for nothing ([VpnSession.nativeIdle]).
+  bool get nativeIdle => _session.nativeIdle;
 
   /// The config the app started the tunnel with; null — unknown (VPN brought up
   /// by the tile/autostart or disconnected). The subscription's effective config may change
@@ -171,7 +84,6 @@ class VpnNotifier extends Notifier<VpnStatus> {
     switch (type) {
       case 'state':
         final session = NativeSession.parse(event);
-        _nativeStateKnown = true;
         if (!_applyNative(session)) {
           ref
               .read(logServiceProvider.notifier)
@@ -230,7 +142,6 @@ class VpnNotifier extends Notifier<VpnStatus> {
   /// Applies a native snapshot ([poll] — from `getState`); false — not about the pending connect
   /// ([VpnSession.foreign]).
   bool _applyNative(NativeSession s, {bool poll = false}) {
-    if (s.state == VpnState.disconnected || s.state == VpnState.error) _stopUnconfirmed = false;
     final foreign = _session.foreign(s, poll: poll);
     final next = _session.onNative(s, poll: poll);
     if (foreign) {
@@ -267,7 +178,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
       _attempt = _newAttempt(); // the timed-out attempt's late answer must not replace the timeout error
       _setSession(
         VpnSession(
-          native: _session.native,
+          native: _session.reported,
           failure: SessionFailure(const AppMessage(MessageCode.vpnConnectTimeout), p.attempt, stopping: true),
         ),
       );
@@ -289,7 +200,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     // The button reacts in the same frame as the tap.
     _deadline?.cancel();
     _deadline = null;
-    _setSession(VpnSession(native: _session.native, pending: PendingConnect(attempt)));
+    _setSession(VpnSession(native: _session.reported, pending: PendingConnect(attempt)));
     _armConnectDeadline();
 
     // Notification permission for foreground service (Android 13+) — best-effort
@@ -314,14 +225,14 @@ class VpnNotifier extends Notifier<VpnStatus> {
     final resolution = resolver.resolve(config);
     final backend = resolution.backend;
     if (backend == null) return fail(resolution.reason!);
-    _logCoreChoice(resolution);
+    ref.read(logServiceProvider.notifier).addInfo(resolution.summary, source: 'core');
 
-    final credentials = _socksCredentials(settings);
+    final credentials = XrayEngine.sessionSocksCredentials(settings);
     final options = buildEngineOptions(
       settings,
       config,
       backend,
-      socksPort: _socksPort(settings),
+      socksPort: XrayEngine.sessionSocksPort(settings),
       credentials: credentials,
       geosite: geosite,
     );
@@ -361,18 +272,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
   /// The connection of [attempt] wasn't started; a running session (a switch) goes on ([VpnSession.view]).
   void _failConnect(AppMessage reason, int attempt) {
     ref.read(logServiceProvider.notifier).addError('$reason');
-    _setSession(VpnSession(native: _session.native, failure: SessionFailure(reason, attempt)));
+    _setSession(VpnSession(native: _session.reported, failure: SessionFailure(reason, attempt)));
   }
-
-  /// In TUN mode SOCKS is internal: without a password any app could use it
-  /// (an exit into the tunnel, the server IP), so empty manual credentials are replaced
-  /// with random ones. In proxy-only an open SOCKS is the user's choice.
-  static ({String user, String password}) _socksCredentials(AppSettings s) =>
-      s.randomCredentials || (!s.proxyOnly && (s.socksUser.isEmpty || s.socksPassword.isEmpty))
-      ? XrayEngine.generateSocksCredentials()
-      : (user: s.socksUser, password: s.socksPassword);
-
-  static int _socksPort(AppSettings s) => s.randomPort ? 10000 + Random().nextInt(50000) : s.socksPort;
 
   /// The engine options a connect would use for [config] on [backend] now (a fresh SOCKS port and login when they
   /// are random); [loadGeosite] first, so geosite codes missing from geosite.dat are left out as a connect does.
@@ -380,25 +281,10 @@ class VpnNotifier extends Notifier<VpnStatus> {
     settings,
     config,
     backend,
-    socksPort: _socksPort(settings),
-    credentials: _socksCredentials(settings),
+    socksPort: XrayEngine.sessionSocksPort(settings),
+    credentials: XrayEngine.sessionSocksCredentials(settings),
     geosite: ref.read(coreResolverProvider).geosite,
   );
-
-  /// Log which core runs the profile and why the cores above were skipped.
-  void _logCoreChoice(CoreResolution r) {
-    final skipped = [
-      for (final v in r.verdicts.takeWhile((v) => v.reason != null))
-        if (v.reason != CoreResolver.disabledReason) '${v.kind.displayName}: ${v.reason}',
-    ];
-    ref
-        .read(logServiceProvider.notifier)
-        .addInfo(
-          '${r.backend!.kind.displayName}${r.pinned ? ' (pinned)' : ''}'
-          '${skipped.isEmpty ? '' : ' — skipped: ${skipped.join('; ')}'}',
-          source: 'core',
-        );
-  }
 
   /// [reason] — why the app stops the session (a core can't run it anymore): shown through the stop.
   Future<void> disconnect({AppMessage? reason}) => _disconnect(reason: reason);
@@ -414,7 +300,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     final n = _session.native;
     _setSession(
       VpnSession(
-        native: n,
+        native: _session.reported,
         pending: const PendingDisconnect(),
         failure: reason == null ? null : SessionFailure(reason, n.attempt, stopping: true),
       ),
@@ -435,8 +321,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     if (_session.pending is! PendingDisconnect) return;
     _deadline?.cancel();
     _deadline = null;
-    _stopUnconfirmed = true;
-    _setSession(VpnSession(failure: _session.failure));
+    _setSession(_session.forcedOff());
   }
 
   /// Takes native's state at startup and on resume. A session
@@ -446,7 +331,6 @@ class VpnNotifier extends Notifier<VpnStatus> {
     try {
       final native = await _engine.getVpnState();
       if (!ref.mounted || native == null) return;
-      _nativeStateKnown = true;
       _applyNative(native, poll: true);
       if (!state.isConnected || state.appliedFingerprint != null) return;
       final s = await ref.read(settingsProvider.future);
@@ -481,7 +365,7 @@ class VpnNotifier extends Notifier<VpnStatus> {
     if (!state.isConnected) return;
     final config = ref.read(effectiveConfigProvider);
     // Not pendingReconnectProvider: it watches this notifier.
-    final stale = _settingsStale(state, ref.read(settingsProvider).value, ref.read(activeCoreProvider));
+    final stale = settingsStale(state, ref.read(settingsProvider).value, ref.read(activeCoreProvider));
     if (config == null || (runsConfig(config) && !stale)) return;
     await reconnectWithNewConfig();
   }
@@ -490,23 +374,3 @@ class VpnNotifier extends Notifier<VpnStatus> {
 }
 
 final vpnProvider = NotifierProvider<VpnNotifier, VpnStatus>(VpnNotifier.new);
-
-// Convenience selector for connection state
-final vpnConnectionStateProvider = Provider<VpnState>((ref) {
-  return ref.watch(vpnProvider).connectionState;
-});
-
-/// true — connection settings changed after connecting,
-/// a reconnect is needed to apply them.
-final pendingReconnectProvider = Provider<bool>(
-  (ref) => _settingsStale(
-    ref.watch(vpnProvider),
-    ref.watch(settingsProvider).maybeWhen(data: (d) => d, orElse: () => null),
-    ref.watch(activeCoreProvider),
-  ),
-);
-
-bool _settingsStale(VpnStatus vpn, AppSettings? s, ({CoreKind? kind})? core) {
-  if (!vpn.isConnected || vpn.appliedFingerprint == null || s == null) return false;
-  return connectionFingerprint(s, core: core?.kind) != vpn.appliedFingerprint;
-}

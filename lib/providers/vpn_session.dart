@@ -31,9 +31,14 @@ final class SessionFailure {
 /// The session as `VpnNotifier` knows it: the last native snapshot, what Flutter waits for, and a failure Flutter
 /// found itself. Immutable; [onNative] and [view] are pure.
 final class VpnSession {
-  const VpnSession({this.native = NativeSession.disconnected, this.pending, this.failure});
+  const VpnSession({NativeSession? native, this.pending, this.failure}) : reported = native;
 
-  final NativeSession native;
+  /// Native's last report; null — not known: native hasn't reported yet (a tunnel the tile or boot started may be
+  /// running), or Flutter showed a disconnect native didn't confirm ([forcedOff]).
+  final NativeSession? reported;
+
+  /// What the session logic reads of native: an unknown state counts as off.
+  NativeSession get native => reported ?? NativeSession.disconnected;
   final Pending? pending;
   final SessionFailure? failure;
 
@@ -71,6 +76,17 @@ final class VpnSession {
       failure: !keepFailure ? null : (stopped ? SessionFailure(f.reason, f.attempt) : f),
     );
   }
+
+  /// Native confirmed no session runs and Flutter waits for nothing: native reported off (disconnected or error), no
+  /// connect or disconnect is pending, and no stop Flutter asked for is still running. Not the shown state ([view]): a
+  /// timed-out connect shows `error` before native stops, a forced off shows `disconnected` without native.
+  bool get nativeIdle {
+    final n = reported?.state;
+    return (n == VpnState.disconnected || n == VpnState.error) && pending == null && !(failure?.stopping ?? false);
+  }
+
+  /// Native didn't confirm a disconnect: shown off, native's state unknown until it reports.
+  VpnSession forcedOff() => VpnSession(failure: failure);
 
   /// Native's reason: text it localized itself.
   AppMessage? get _native => native.error == null ? null : AppMessage.text(native.error!);

@@ -42,7 +42,9 @@ class VpnStatus {
   bool get isError => connectionState == VpnState.error;
   bool get isBusy => isConnecting || isDisconnecting;
 
-  /// No session and none starting or stopping: off, or the last one failed.
+  /// The shown state has no session and none starting or stopping: off, or the last one failed. Not native's
+  /// confirmation — a timed-out connect shows `error` before native stops; callers that need native to be off read
+  /// `VpnNotifier.nativeIdle`.
   bool get isIdle => connectionState == VpnState.disconnected || connectionState == VpnState.error;
 
   /// Tunnel SOCKS for the app's own downloads; null — VPN not connected.

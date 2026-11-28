@@ -7,6 +7,7 @@ import '../core/interfaces/vpn_engine.dart';
 import '../core/models/vpn_config.dart';
 import '../core/models/connection_fingerprint.dart';
 import '../core/models/vpn_log_entry.dart';
+import '../core/services/geosite_index.dart';
 import '../core/services/log_service.dart';
 import '../core/models/app_settings.dart';
 import '../protocols/xray/xray_engine.dart';
@@ -227,15 +228,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
     if (backend == null) return fail(resolution.reason!);
     ref.read(logServiceProvider.notifier).addInfo(resolution.summary, source: 'core');
 
-    final credentials = XrayEngine.sessionSocksCredentials(settings);
-    final options = buildEngineOptions(
-      settings,
-      config,
-      backend,
-      socksPort: XrayEngine.sessionSocksPort(settings),
-      credentials: credentials,
-      geosite: geosite,
-    );
+    // The same geosite snapshot for the options and the missing-code warnings below.
+    final options = _engineOptions(settings, config, backend, geosite);
     final check = backend.checkOptions(config, options);
     if (check.blocking case final blocking?) return fail(blocking);
     final missing = missingGeositeCodes(settings.routing, geosite);
@@ -277,13 +271,22 @@ class VpnNotifier extends Notifier<VpnStatus> {
 
   /// The engine options a connect would use for [config] on [backend] now (a fresh SOCKS port and login when they
   /// are random); [loadGeosite] first, so geosite codes missing from geosite.dat are left out as a connect does.
-  VpnEngineOptions engineOptionsFor(AppSettings settings, VpnConfig config, CoreBackend backend) => buildEngineOptions(
+  VpnEngineOptions engineOptionsFor(AppSettings settings, VpnConfig config, CoreBackend backend) =>
+      _engineOptions(settings, config, backend, ref.read(coreResolverProvider).geosite);
+
+  /// The one place a session's options are built: a connect and the quick-connect save get the same SOCKS rules.
+  static VpnEngineOptions _engineOptions(
+    AppSettings settings,
+    VpnConfig config,
+    CoreBackend backend,
+    GeositeIndex? geosite,
+  ) => buildEngineOptions(
     settings,
     config,
     backend,
     socksPort: XrayEngine.sessionSocksPort(settings),
     credentials: XrayEngine.sessionSocksCredentials(settings),
-    geosite: ref.read(coreResolverProvider).geosite,
+    geosite: geosite,
   );
 
   /// [reason] — why the app stops the session (a core can't run it anymore): shown through the stop.

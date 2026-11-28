@@ -8,6 +8,7 @@ import '../core/models/vpn_config.dart';
 import '../core/models/connection_fingerprint.dart';
 import '../core/models/core_kind.dart';
 import '../core/models/vpn_log_entry.dart';
+import '../core/services/geosite_index.dart';
 import '../core/services/log_service.dart';
 import '../core/models/app_settings.dart';
 import '../core/services/tunnel_socks.dart';
@@ -55,7 +56,9 @@ class VpnStatus {
   bool get isError => connectionState == VpnState.error;
   bool get isBusy => isConnecting || isDisconnecting;
 
-  /// No session and none starting or stopping: off, or the last one failed.
+  /// The shown state has no session and none starting or stopping: off, or the last one failed. Not native's
+  /// confirmation — a timed-out connect shows `error` before native stops; callers that need native to be off read
+  /// `VpnNotifier.nativeIdle`.
   bool get isIdle => connectionState == VpnState.disconnected || connectionState == VpnState.error;
 
   /// Tunnel SOCKS for the app's own downloads; null — VPN not connected.
@@ -316,15 +319,8 @@ class VpnNotifier extends Notifier<VpnStatus> {
     if (backend == null) return fail(resolution.reason!);
     _logCoreChoice(resolution);
 
-    final credentials = _socksCredentials(settings);
-    final options = buildEngineOptions(
-      settings,
-      config,
-      backend,
-      socksPort: _socksPort(settings),
-      credentials: credentials,
-      geosite: geosite,
-    );
+    // The same geosite snapshot for the options and the missing-code warnings below.
+    final options = _engineOptions(settings, config, backend, geosite);
     final check = backend.checkOptions(config, options);
     if (check.blocking case final blocking?) return fail(blocking);
     final missing = missingGeositeCodes(settings.routing, geosite);
@@ -376,13 +372,22 @@ class VpnNotifier extends Notifier<VpnStatus> {
 
   /// The engine options a connect would use for [config] on [backend] now (a fresh SOCKS port and login when they
   /// are random); [loadGeosite] first, so geosite codes missing from geosite.dat are left out as a connect does.
-  VpnEngineOptions engineOptionsFor(AppSettings settings, VpnConfig config, CoreBackend backend) => buildEngineOptions(
+  VpnEngineOptions engineOptionsFor(AppSettings settings, VpnConfig config, CoreBackend backend) =>
+      _engineOptions(settings, config, backend, ref.read(coreResolverProvider).geosite);
+
+  /// The one place a session's options are built: a connect and the quick-connect save get the same SOCKS rules.
+  static VpnEngineOptions _engineOptions(
+    AppSettings settings,
+    VpnConfig config,
+    CoreBackend backend,
+    GeositeIndex? geosite,
+  ) => buildEngineOptions(
     settings,
     config,
     backend,
     socksPort: _socksPort(settings),
     credentials: _socksCredentials(settings),
-    geosite: ref.read(coreResolverProvider).geosite,
+    geosite: geosite,
   );
 
   /// Log which core runs the profile and why the cores above were skipped.

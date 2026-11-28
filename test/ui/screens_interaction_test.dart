@@ -291,6 +291,25 @@ void main() {
     await unmount(tester, c);
   });
 
+  testWidgets('split tunnel shows why the settings failed instead of default values', (tester) async {
+    final native = await setUpScreenTest();
+    native.apps = [
+      {'packageName': 'a.app', 'appName': 'Alpha'},
+    ];
+    final c = await pumpScreen(
+      tester,
+      const SplitTunnelScreen(),
+      overrides: [profileProvider.overrideWith(_UpgradingProfiles.new)],
+    );
+    expect(
+      find.textContaining('Stored data is still being upgraded. Restart the app to finish; nothing is lost.'),
+      findsOneWidget,
+    );
+    expect(find.text('EXCEPT'), findsNothing);
+    expect(find.text('Alpha'), findsNothing);
+    await unmount(tester, c);
+  });
+
   testWidgets('profiles screen shows the default profile', (tester) async {
     await setUpScreenTest();
     final c = await pumpScreen(tester, const ProfilesScreen());

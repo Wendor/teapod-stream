@@ -11,7 +11,10 @@ import 'package:teapodstream/core/models/vpn_config.dart';
 import 'package:teapodstream/core/models/vpn_log_entry.dart';
 import 'package:teapodstream/core/services/config_storage_service.dart';
 import 'package:teapodstream/core/models/subscription.dart';
+import 'package:teapodstream/core/models/profile.dart';
 import 'package:teapodstream/core/services/log_service.dart';
+import 'package:teapodstream/core/services/profile_storage_service.dart';
+import 'package:teapodstream/core/services/platform_service.dart';
 import 'package:teapodstream/core/services/subscription_service.dart';
 import 'package:teapodstream/providers/config_provider.dart';
 import 'package:teapodstream/providers/settings_provider.dart';
@@ -86,6 +89,7 @@ void main() {
     String? activeSubId,
     Map<String, Object> prefs = const {},
     Map<String, String> secure = const {},
+    PlatformService? platform,
   }) async {
     SharedPreferences.setMockInitialValues({...prefs});
     FlutterSecureStorage.setMockInitialValues({...secure});
@@ -95,7 +99,10 @@ void main() {
     await storage.saveActiveConfigId(activeId);
     await storage.saveActiveSubscriptionId(activeSubId);
     c = ProviderContainer(
-      overrides: [if (storageOverride case final s?) configStorageServiceProvider.overrideWithValue(s)],
+      overrides: [
+        if (storageOverride case final s?) configStorageServiceProvider.overrideWithValue(s),
+        if (platform != null) platformServiceProvider.overrideWithValue(platform),
+      ],
     );
     addTearDown(c.dispose);
     await c.read(configProvider.future);
@@ -1265,5 +1272,25 @@ void main() {
       await n().refreshStaleIfDue();
       expect(server.paths, ['/never']);
     });
+
+    test('refreshStaleIfDue writes nothing while the secure storage move is unfinished', () async {
+      await boot(
+        subs: [_sub('never', url: server.url('/never'))],
+        platform: const _PendingMigration(),
+      );
+      // The profiles came through the unfinished move; the configs are what may read short.
+      await ProfileStorageService().saveProfiles([Profile.initial(const AppSettings())]);
+      c.invalidate(profileProvider);
+      await c.read(settingsProvider.notifier).save(const AppSettings(subAutoRefresh: true));
+      await n().refreshStaleIfDue();
+      expect(server.paths, isEmpty);
+    });
   });
+}
+
+class _PendingMigration extends PlatformService {
+  const _PendingMigration();
+
+  @override
+  Future<bool> secureStorageMigrationPending() async => true;
 }

@@ -75,7 +75,9 @@ that launch, where the keys already moved read as missing: a write then would la
 moved value when the move resumes. Guard: native's `secureStorageMigrationPending` (`SecureStorageMigration.kt`: the
 flag unset and entries with v9's encrypted names left in the plugin's file) — while it is true `ProfileNotifier`
 doesn't write a default profile over missing ones but fails the load with `storageMigrationPending` ("restart the
-app"); configs and subscriptions are written only on a user's action. Accepted risk: the plugin persists each moved key
+app"); the subscription auto-refresh at startup and on resume (`ConfigNotifier.refreshStaleIfDue`) skips that
+launch, as it could save a config list read short; the user's own edits of configs and subscriptions still go through.
+Accepted risk: the plugin persists each moved key
 with `apply()` to two files, so a process killed in those milliseconds of the first launch can lose a key (only the
 plugin can fix that).
 

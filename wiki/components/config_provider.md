@@ -77,8 +77,8 @@ subscriptions ("refresh all" on the configs screen, which only shows the result)
 skipped and one re-pointed is fetched at its new URL. A failure doesn't stop the others; it is returned (current name,
 error) and backed off for 1 h in memory (`_subFailedAt`), which the stale mode honours.
 `refreshStaleSubscriptions(intervalHours)` runs the stale mode and logs the failures; `_refreshingSubs` prevents
-parallel runs. It is triggered from `refreshStaleIfDue()` on start and resume when `subAutoRefresh` is on — there is
-no background timer.
+parallel runs. It is triggered from `refreshStaleIfDue()` on start and resume when `subAutoRefresh` is on and no secure storage
+move is pending ([security](../security.md)) — there is no background timer.
 
 `removeSubscription` (`withoutSubscription`) removes its configs and pins, and clears the selection and auto mode if
 they pointed there.

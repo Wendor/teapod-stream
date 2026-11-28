@@ -31,8 +31,8 @@ internal data class StartRequest(
  *
  * The config, its params and the tile name are encrypted by [cipher] ([KeystoreCipher] in the app): `MAGIC`, then the
  * cipher's output, the file name as associated data. A file that doesn't decrypt (a lost key, a swapped or corrupt
- * file, a damaged marker) reads as missing and is removed — the next connect from the app saves a new one; a Keystore
- * error of the moment only fails that read and keeps the file. A plain file of an older
+ * file, a damaged marker) reads as missing and is removed — the next connect from the app saves a new one; any other
+ * Keystore error only fails that read and keeps the file. A plain file of an older
  * version is read once and stored encrypted; if that write fails it stays plain and is retried on the next read.
  */
 internal class QuickConnectStore(private val dir: File, private val cipher: StoreCipher) {
@@ -178,13 +178,24 @@ internal class QuickConnectStore(private val dir: File, private val cipher: Stor
             return null
         }
         if (text.any { it < ' ' && it !in "\t\n\r" }) return null
-        if (name != TILE_NAME && !text.trimStart().startsWith("{")) return null
+        if (name != TILE_NAME) {
+            try {
+                JSONObject(text)
+            } catch (_: org.json.JSONException) {
+                return null
+            }
+        }
         return text
     }
 
-    /** The ciphertext is damaged or foreign, or the key is gone for good: the file will never decrypt. */
+    /**
+     * The file will never decrypt: a failed tag (damaged, swapped, or made by a key that is gone — a lost key is
+     * replaced by a new one, which fails the old files' tags), too short to hold an IV, or a key invalidated for good.
+     * Keystore wraps operational errors in other exceptions (`InvalidKeyException`, `UnrecoverableKeyException`
+     * among them), so anything else keeps the file.
+     */
     private fun provesBad(e: Exception) = e is javax.crypto.AEADBadTagException || e is IllegalArgumentException ||
-        e is java.security.InvalidKeyException || e is java.security.UnrecoverableKeyException
+        e is android.security.keystore.KeyPermanentlyInvalidatedException
 
     private fun ByteArray.startsWith(prefix: ByteArray) =
         size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }

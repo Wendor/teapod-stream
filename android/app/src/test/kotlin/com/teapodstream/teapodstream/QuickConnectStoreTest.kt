@@ -39,12 +39,13 @@ class QuickConnectStoreTest {
 
     @Test
     fun aPlainFileOfAnOlderVersionIsReadAndStoredEncrypted() {
-        File(dir, QuickConnectStore.CONFIG).writeText("{plain}")
+        val plain = """{"log":{"loglevel":"warning"}}"""
+        File(dir, QuickConnectStore.CONFIG).writeText(plain)
         File(dir, QuickConnectStore.PARAMS).writeText(params.toJson().toString())
-        assertEquals("{plain}", store.config())
+        assertEquals(plain, store.config())
         assertEquals(params, store.params())
-        assertFalse(String(File(dir, QuickConnectStore.CONFIG).readBytes(), Charsets.ISO_8859_1).contains("{plain}"))
-        assertEquals("{plain}", QuickConnectStore(dir, TestStoreCipher).config())
+        assertFalse(String(File(dir, QuickConnectStore.CONFIG).readBytes(), Charsets.ISO_8859_1).contains("loglevel"))
+        assertEquals(plain, QuickConnectStore(dir, TestStoreCipher).config())
     }
 
     @Test
@@ -91,16 +92,33 @@ class QuickConnectStoreTest {
     }
 
     @Test
-    fun aKeystoreErrorOfTheMomentKeepsTheFiles() {
+    fun unmarkedTextThatIsNotJsonReadsAsNothingSavedAndIsRemoved() {
+        File(dir, QuickConnectStore.CONFIG).writeText("{plain}")
+        File(dir, QuickConnectStore.PARAMS).writeText("{\"socksPort\":")
+        assertNull(store.config())
+        assertNull(store.params())
+        assertFalse(File(dir, QuickConnectStore.CONFIG).exists())
+        assertFalse(File(dir, QuickConnectStore.PARAMS).exists())
+    }
+
+    @Test
+    fun keystoreErrorsThatDoNotProveTheFileBadKeepIt() {
+        // Keystore wraps operational failures in these too.
+        val errors = listOf(
+            java.security.ProviderException("keystore busy"),
+            java.security.InvalidKeyException("system error"),
+            java.security.UnrecoverableKeyException("key lookup failed"),
+        )
         store.save("{config}", params)
-        val failing = object : StoreCipher by TestStoreCipher {
-            override fun decrypt(data: ByteArray, aad: ByteArray): ByteArray =
-                throw java.security.ProviderException("keystore busy")
+        for (error in errors) {
+            val failing = object : StoreCipher by TestStoreCipher {
+                override fun decrypt(data: ByteArray, aad: ByteArray): ByteArray = throw error
+            }
+            assertNull(QuickConnectStore(dir, failing).params())
+            assertNull(QuickConnectStore(dir, failing).config())
+            assertEquals(error.toString(), "{config}", store.config())
+            assertEquals(params, store.params())
         }
-        assertNull(QuickConnectStore(dir, failing).params())
-        assertNull(QuickConnectStore(dir, failing).config())
-        assertEquals("{config}", store.config())
-        assertEquals(params, store.params())
     }
 
     @Test

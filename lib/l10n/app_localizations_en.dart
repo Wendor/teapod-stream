@@ -2013,4 +2013,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routingAdBlockHint => 'blocks geosite:category-ads-all and geosite:win-spy';
+
+  @override
+  String get unitMs => 'ms';
 }

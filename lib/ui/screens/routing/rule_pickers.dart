@@ -49,7 +49,7 @@ extension _RulePickers on _RoutingBody {
             final t = Theme.of(ctx).extension<TeapodTokens>()!;
             return _PickerShell(
               t: t,
-              title: 'GEO IP · ${ctx.l10n.routingRegions}',
+              title: ctx.l10n.routingRegions,
               onDone: () {
                 onUpdate(SettingFields.geoCodes, (_) => selected.toList());
                 Navigator.pop(ctx);
@@ -151,7 +151,7 @@ extension _RulePickers on _RoutingBody {
             expand: false,
             builder: (_, sc) => _PickerShell(
               t: t,
-              title: 'DOMAIN · ${ctx.l10n.routingSuffixes}',
+              title: ctx.l10n.routingSuffixes,
               onDone: () {
                 onUpdate(SettingFields.domainZones, (_) => selected.toList());
                 Navigator.pop(ctx);
@@ -249,7 +249,7 @@ extension _RulePickers on _RoutingBody {
             expand: false,
             builder: (_, sc) => _PickerShell(
               t: t,
-              title: 'SITES · ${ctx.l10n.routingSites}',
+              title: ctx.l10n.routingSites,
               onDone: () {
                 onUpdate(SettingFields.sites, (_) => selected.toList());
                 Navigator.pop(ctx);
@@ -365,7 +365,7 @@ extension _RulePickers on _RoutingBody {
             expand: false,
             builder: (_, sc) => _PickerShell(
               t: t,
-              title: 'GEOSITE · ${ctx.l10n.routingCategories}',
+              title: ctx.l10n.routingCategories,
               onDone: () {
                 onUpdate(SettingFields.geositeCodes, (_) => selected.toList());
                 Navigator.pop(ctx);

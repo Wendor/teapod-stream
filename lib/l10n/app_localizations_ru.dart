@@ -2057,4 +2057,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get routingAdBlockHint => 'блокирует geosite:category-ads-all и geosite:win-spy';
+
+  @override
+  String get unitMs => 'мс';
 }

@@ -155,7 +155,7 @@ class _PickerRow extends StatelessWidget {
                   ),
                   if (ping != null) ...[
                     const SizedBox(width: 8),
-                    Text('${ping}ms', style: AppTheme.mono(size: 11, color: t.accent)),
+                    Text('$ping ${context.l10n.unitMs}', style: AppTheme.mono(size: 11, color: t.accent)),
                   ],
                 ],
               ),

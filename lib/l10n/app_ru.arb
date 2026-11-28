@@ -610,5 +610,6 @@
   "profilesTitle": "ПРОФИЛИ",
   "profilesActiveBadge": "АКТИВЕН",
   "profilesCount": "{count, plural, one{{count} профиль} few{{count} профиля} many{{count} профилей} other{{count} профиля}}",
-  "routingAdBlockHint": "блокирует geosite:category-ads-all и geosite:win-spy"
+  "routingAdBlockHint": "блокирует geosite:category-ads-all и geosite:win-spy",
+  "unitMs": "мс"
 }

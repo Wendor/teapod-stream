@@ -418,10 +418,7 @@ class _SubGroup extends StatelessWidget {
                       style: AppTheme.sans(size: 16, color: t.text, weight: FontWeight.w500),
                     ),
                   ),
-                  Text(
-                    'sub · ${context.l10n.configsCount(configs.length)}',
-                    style: AppTheme.mono(size: 10, color: t.textMuted),
-                  ),
+                  Text(context.l10n.configsCount(configs.length), style: AppTheme.mono(size: 10, color: t.textMuted)),
                 ],
               ),
             ),

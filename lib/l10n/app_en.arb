@@ -1172,5 +1172,6 @@
       }
     }
   },
-  "routingAdBlockHint": "blocks geosite:category-ads-all and geosite:win-spy"
+  "routingAdBlockHint": "blocks geosite:category-ads-all and geosite:win-spy",
+  "unitMs": "ms"
 }

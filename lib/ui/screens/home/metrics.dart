@@ -75,7 +75,7 @@ class _MetricsGrid extends StatelessWidget {
                   t: t,
                   label: context.l10n.homePing,
                   value: pingStr,
-                  unit: pingMs != null ? 'ms' : null,
+                  unit: pingMs != null ? context.l10n.unitMs : null,
                   alignRight: true,
                 ),
               ),

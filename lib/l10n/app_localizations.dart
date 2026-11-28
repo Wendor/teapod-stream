@@ -3673,6 +3673,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'blocks geosite:category-ads-all and geosite:win-spy'**
   String get routingAdBlockHint;
+
+  /// No description provided for @unitMs.
+  ///
+  /// In en, this message translates to:
+  /// **'ms'**
+  String get unitMs;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

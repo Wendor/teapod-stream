@@ -64,3 +64,26 @@ data class TunSpec(
         }
     }
 }
+
+/** What a start does with the TUN before the core starts. */
+enum class SinkPlan {
+    /** Proxy-only: no TUN; the previous one (a kill-switch sink) is closed. */
+    NONE,
+
+    /**
+     * Keep the previous TUN as-is: a reconnect with the params that established it. Skipping establish() keeps the
+     * VPN network agent alive — no system "VPN active" notification, no connectivity flap (issue #81).
+     */
+    REUSE,
+
+    /** Establish a new TUN; it atomically replaces the previous one, which is closed after. */
+    ESTABLISH;
+
+    companion object {
+        fun of(proxyOnly: Boolean, reconnect: Boolean, previousTunHeld: Boolean, sameParams: Boolean): SinkPlan = when {
+            proxyOnly -> NONE
+            reconnect && previousTunHeld && sameParams -> REUSE
+            else -> ESTABLISH
+        }
+    }
+}

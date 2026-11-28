@@ -30,7 +30,7 @@ back. It keeps working when the Flutter UI is gone (tile, boot, Tasker, service 
 | `PrefixTcpProxy.kt` | local TCP proxy for Shadowsocks `?prefix=` (Outline) |
 | `SessionReconciler.kt` | the one desired session state (`Desired.Off(attempt)` / `Desired.On(request, id)`) and the thread that brings the session to it: commands, `onRevoke`, reconnects and retries only replace it (`set`, or `replace` while an expected state is still wanted); a run loops the pure `nextAction(desired, actual)` (stop / close the sink / start / settled) through `SessionDriver` |
 | `HeartbeatPolicy.kt` | the heartbeat's decisions, pure and JVM-tested: observations (probe ok / failed, no direct internet, dead or leaking tun2socks, TUN idle, warm-up deadline) → an action (none, log, retry now, reconnect, ask Flutter to switch); the thread in `Heartbeat` only probes and applies it |
-| `TunSpec.kt` | what the TUN is built with, pure and JVM-tested: session name, MTU, random addresses, routes, DNS, the allowed or disallowed apps; the service only passes it to `VpnService.Builder` (skipping apps that aren't installed) and calls `establish()` |
+| `TunSpec.kt` | what the TUN is built with, pure and JVM-tested: session name, MTU, random addresses, routes, DNS, the allowed or disallowed apps; the service only passes it to `VpnService.Builder` (skipping apps that aren't installed) and calls `establish()`. `SinkPlan.of` picks what a start does with the TUN: none (proxy-only; the previous sink is closed), reuse the previous one (a reconnect with the params that built it) or establish a new one |
 | `StartFailurePolicy.kt` | what a stop and a failed start leave, pure and JVM-tested: `stop` (kill switch, reconnecting, whether the stop allows a sink, a TUN held → keep the TUN, the final state), `startFailure` (kill switch, reconnect, a previous TUN, a new TUN held, still wanted / replaced by a start / by an off, attempts → restore the previous TUN, retry, the stop's flags, whether the error is reported); `stopVpn` and `startVpn`'s failure path only apply them |
 | `NetworkChangePolicy.kt` | network-change scheduling, pure and JVM-tested: an event and the time since connect → a plan (delay, check the network or reconnect); when the plan fires → reconnect or not |
 | `SocksHttpProbe.kt` | the heartbeat's `socks` probe: SOCKS5 handshake and an HTTP GET over raw sockets, probe-URL parsing |
@@ -120,6 +120,10 @@ phantom connection, and the heartbeat's own tun2socks check stays as a fallback.
 
 ## Kill switch and reconnect
 
+- **Start steps.** `startVpn` runs `begin` (owns the session, takes the params, publishes CONNECTING / RECONNECTING),
+  `prepareConfig` (prefix proxy, the quick-connect save, geodata, `core.init`), `openSink` (`SinkPlan`), `goLive` (the
+  core starts; reported connected unless replaced meanwhile) on one thread, sharing a `StartContext` that holds the
+  previous TUN until it is replaced; any throw goes to `onStartFailure` (`StartFailurePolicy`, a reconnect's retry).
 - **TUN fd reuse.** `stopVpn(mayKeepSink = true, reconnecting = true)` keeps TUN open, and `startVpn` of a request with `reconnect = true`
   whose `ConnectionParams` are the ones the TUN was built with (`tunParams`) passes the **same fd** to the core
   instead of a new `establish()` (tun2socks works on its own `dup`). No new VPN network agent, so no system "VPN

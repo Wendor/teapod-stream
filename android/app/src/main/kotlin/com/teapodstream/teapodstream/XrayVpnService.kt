@@ -369,180 +369,200 @@ class XrayVpnService : VpnService() {
     private fun superseded(request: StartRequest, wanted: Desired = reconciler.desired) =
         (wanted as? Desired.On)?.request !== request
 
+    /** One start, shared by its steps. The previous TUN stays open until the new one replaces it. */
+    private class StartContext(
+        val request: StartRequest,
+        /** The kill-switch sink a reconnect left; null once it is closed or became this session's TUN. */
+        var previousTun: ParcelFileDescriptor?,
+        val previousTunParams: ConnectionParams?,
+        val tunMtu: Int,
+    ) {
+        val params get() = request.params
+        val hadPreviousTun = previousTun != null
+    }
+
     /** True when the session runs; false when the start failed (a reconnect may have asked for a retry). */
     private fun startVpn(request: StartRequest): Boolean {
-        val (xrayConfig, params, socksUser, socksPassword) = request
-        val isReconnect = request.reconnect
-        val socksPort = params.socksPort
-        val excludedPackages = params.excludedPackages
-        val includedPackages = params.includedPackages
-        val vpnMode = params.vpnMode
-        val ssPrefix = params.ssPrefix
-        val proxyOnly = params.proxyOnly
-        val killSwitch = params.killSwitch
-        val allowIcmp = params.allowIcmp
-        val blockQuic = params.blockQuic
-        val ipv6Enabled = params.ipv6Enabled
-        val mtu = params.mtu
-        val engine = params.engine
         // Replaced before it began (e.g. a disconnect after a reconnect's wait): nothing to undo.
         if (superseded(request)) return false
-        if (!isRunning.compareAndSet(false, true)) return false
-        val notificationTypeChanged = showNotification != request.params.showNotification
-        useParams(request.params)
-        // The previous session's notification type stayed until here: switch the foreground one to this session's.
-        if (notificationTypeChanged) notifications.foreground()
-        sessionCore = VpnCores.get(engine)
-        // Keep the previous TUN (kill-switch sink left by a reconnect) open until the
-        // new one is established: establish() atomically replaces the interface, so
-        // app traffic is blackholed by the old TUN instead of leaking while xray starts.
-        var previousTun = tunInterface
-        val previousTunParams = tunParams
-        val hadPreviousTun = previousTun != null
-        tunInterface = null
-        tunModeActive = !proxyOnly
-        val tunMtu = core.tunMtu(mtu.coerceIn(576, 9000))
-        if (!isReconnect) ServiceLog.rotate(filesDir)
-        setState(if (isReconnect) SessionState.RECONNECTING else SessionState.CONNECTING)
-        // After the state, before the save: a quick-connect write that read the count before this is dropped, one
-        // that read it after sees the running state and isn't queued.
-        sessionStarts.incrementAndGet()
-        log("info", "Starting VPN (MTU: $tunMtu)")
-
-        try {
-            // Enable prefix proxy only when the ss:// URL contains ?prefix=.
-            val finalConfig = if (ssPrefix != null) {
-                injectPrefixProxy(xrayConfig, ssPrefix) ?: xrayConfig
-            } else {
-                xrayConfig
-            }
-
-            // For a quick start (tile, boot, reconnect): the params, the config (with its SOCKS login) and the tile's name
-            // together (a quick start's name was read with its config). A failed save costs the quick start, not this
-            // session. Saved on a reconnect too: the config it runs may differ from the stored one (a new prefix
-            // proxy port).
-            try {
-                store.save(finalConfig, request.params, tileName = request.configName ?: "")
-            } catch (e: Exception) {
-                log("warning", "Quick-connect data not saved: ${e.message}")
-            } finally {
-                VpnTileService.configNameChanged(this) // a failed save may have removed the old name too
-            }
-            if (!prepareBinaries(this)) log("warning", "Bundled geodata not extracted: the core may not start")
-
-            core.init(this) { level, message -> log(level, message) }
-            fun coreParams(tunFd: Int?, allowedUids: Set<Int> = emptySet(), blockUnowned: Boolean = false) =
-                CoreStartParams(
-                    tunFd = tunFd, mtu = tunMtu, socksPort = socksPort,
-                    socksUser = socksUser, socksPassword = socksPassword,
-                    allowIcmp = allowIcmp, blockQuic = blockQuic,
-                    vpnMode = vpnMode, allowedUids = allowedUids, blockUnowned = blockUnowned,
-                )
-
-            if (proxyOnly) {
-                // Proxy-only mode: start Xray SOCKS proxy without TUN tunnel or tun2socks
-                log("info", "Proxy-only mode: skipping TUN tunnel")
-                try { previousTun?.close() } catch (_: Exception) {}
-
-                core.start(finalConfig, coreParams(tunFd = null))
-                // Replaced while starting: the next step of the run stops it; don't report it connected meanwhile.
-                if (superseded(request)) return true
-
-                log("info", "xray started (proxy-only, SOCKS on port $socksPort)")
-                startStatsMonitoring()
-                setConnected(socksPort, socksUser, socksPassword)
-                heartbeat.start(isReconnect)
-                log("info", "Proxy-only mode active")
-            } else {
-                if (isReconnect && previousTun != null && previousTunParams == request.params) {
-                    // Auto-reconnect with the ConnectionParams that established this TUN (a failed manual
-                    // connect may have stored other ones — then it is rebuilt), so the fd is reused as-is. Skipping
-                    // establish() keeps the VPN network agent alive — no system
-                    // "VPN active" notification, no connectivity flap for apps (issue #81).
-                    // tun2socks works on a dup'd fd, so the previous engine's shutdown
-                    // did not invalidate this one.
-                    tunInterface = previousTun
-                    previousTun = null
-                    log("info", "Reusing existing TUN fd for reconnect")
-                } else {
-                    val spec = TunSpec.of(
-                        mtu = tunMtu, dnsServer = core.tunDnsServer, ipv6 = ipv6Enabled, vpnMode = vpnMode,
-                        included = includedPackages, excluded = excludedPackages, ownPackage = packageName,
-                        nowMs = System.currentTimeMillis(),
-                    )
-                    val builder = builder(spec)
-
-                    val fdResult = nativeSetMaxFds(65536)
-                    log("info", "nativeSetMaxFds result: $fdResult")
-
-                    tunInterface = builder.establish() ?: throw IllegalStateException("Failed to establish TUN")
-                    tunParams = request.params
-                    // The new interface replaced the old one atomically — the sink fd can go now.
-                    try { previousTun?.close() } catch (_: Exception) {}
-                    log("info", "TUN established with IP ${spec.addresses.first().address}")
-                }
-
-                // Split tunneling: UID filter at the core level (tun2socks validator / TUN admission)
-                val allowedUids = resolveUids(vpnMode, includedPackages, excludedPackages)
-                val blockUnowned = excludedPackages.isNotEmpty() && !allowTethering
-                core.start(finalConfig, coreParams(tunInterface!!.fd, allowedUids, blockUnowned))
-                // Replaced while starting: the next step of the run stops it; don't report it connected meanwhile.
-                if (superseded(request)) return true
-
-                // No permanent wakelock: TUN packets wake the CPU by themselves, and
-                // reconnectInternal() takes its own timed wakelock for the cycle. In deep
-                // Doze the heartbeat stretches — Heartbeat.probeOnWake() covers wake-up.
-                startStatsMonitoring()
-                network.start()
-                setConnected(socksPort, socksUser, socksPassword)
-                heartbeat.start(isReconnect)
-                log("info", "VPN connected successfully")
-            }
-            return true
+        val start = begin(request) ?: return false
+        return try {
+            val config = prepareConfig(start)
+            openSink(start)
+            goLive(start, config)
+            true
         } catch (e: Throwable) {
             // Throwable: the core's UnsatisfiedLinkError/ExceptionInInitializerError must also
             // return the service to the stopped state.
-            log("error", "Start failed: ${e.message}")
-            val wanted = reconciler.desired // read once: the decisions below agree
-            val failure = StartFailurePolicy.startFailure(
-                killSwitch = killSwitch, reconnect = isReconnect, proxyOnly = proxyOnly,
-                hadPreviousTun = hadPreviousTun, newTunHeld = tunInterface != null,
-                previousTunOpen = previousTun != null,
-                wanted = when {
-                    !superseded(request, wanted) -> StartFailurePolicy.Wanted.SAME
-                    wanted is Desired.On -> StartFailurePolicy.Wanted.OTHER_START
-                    else -> StartFailurePolicy.Wanted.OFF
-                },
-                maxAttempts = MAX_RECONNECT_ATTEMPTS,
-                nextAttempt = reconnectAttempts::incrementAndGet,
-            )
-            if (failure.restorePrevious) {
-                tunInterface = previousTun
-                tunParams = previousTunParams
-            } else {
-                try { previousTun?.close() } catch (_: Exception) {}
-            }
-            // Replaced while starting: its states belong to what is wanted now.
-            if (failure.adoptWanted) sessionAttempt = wanted.tag
-            stopVpn(resultState = failure.resultState, mayKeepSink = failure.mayKeepSink,
-                reconnecting = failure.reconnecting,
-                error = if (failure.reportError) e.message ?: e.javaClass.simpleName else null)
-            if (failure.retry) {
-                val attempt = reconnectAttempts.get()
-                val delayMs = RECONNECT_RETRY_BASE_MS * attempt
-                log("warning", "Reconnect attempt $attempt/$MAX_RECONNECT_ATTEMPTS failed, retrying in ${delayMs}ms")
-                // A new start of the same stored session, unless something else is wanted by then.
-                mainHandler.postDelayed({
-                    // Still waiting for it: not after the service stopped or a quick start that couldn't start
-                    // finished the state (abortQuickConnect).
-                    if (destroyed || snapshot.state != SessionState.RECONNECTING) return@postDelayed
-                    // The stored session, or the failed request itself when the store has none (a failed save).
-                    val again = quickStartRequest() ?: request
-                    reconciler.replace(wanted, Desired.On(again, reconciler.newId()))
-                }, delayMs)
-            }
-            return false
+            onStartFailure(start, e)
+            false
         }
+    }
+
+    /** Claims the service for [request] and publishes its connecting state; null when a session already runs. */
+    private fun begin(request: StartRequest): StartContext? {
+        if (!isRunning.compareAndSet(false, true)) return null
+        val params = request.params
+        val notificationTypeChanged = showNotification != params.showNotification
+        useParams(params)
+        // The previous session's notification type stayed until here: switch the foreground one to this session's.
+        if (notificationTypeChanged) notifications.foreground()
+        sessionCore = VpnCores.get(params.engine)
+        // Keep the previous TUN (kill-switch sink left by a reconnect) open until the
+        // new one is established: establish() atomically replaces the interface, so
+        // app traffic is blackholed by the old TUN instead of leaking while xray starts.
+        val start = StartContext(request, tunInterface, tunParams, core.tunMtu(params.mtu.coerceIn(576, 9000)))
+        tunInterface = null
+        tunModeActive = !params.proxyOnly
+        if (!request.reconnect) ServiceLog.rotate(filesDir)
+        setState(if (request.reconnect) SessionState.RECONNECTING else SessionState.CONNECTING)
+        // After the state, before the save: a quick-connect write that read the count before this is dropped, one
+        // that read it after sees the running state and isn't queued.
+        sessionStarts.incrementAndGet()
+        log("info", "Starting VPN (MTU: ${start.tunMtu})")
+        return start
+    }
+
+    /** The config the core runs, saved for a quick start; the core is initialised. */
+    private fun prepareConfig(start: StartContext): String {
+        val request = start.request
+        // Enable prefix proxy only when the ss:// URL contains ?prefix=.
+        val config = start.params.ssPrefix?.let { injectPrefixProxy(request.config, it) } ?: request.config
+
+        // For a quick start (tile, boot, reconnect): the params, the config (with its SOCKS login) and the tile's name
+        // together (a quick start's name was read with its config). A failed save costs the quick start, not this
+        // session. Saved on a reconnect too: the config it runs may differ from the stored one (a new prefix
+        // proxy port).
+        try {
+            store.save(config, start.params, tileName = request.configName ?: "")
+        } catch (e: Exception) {
+            log("warning", "Quick-connect data not saved: ${e.message}")
+        } finally {
+            VpnTileService.configNameChanged(this) // a failed save may have removed the old name too
+        }
+        if (!prepareBinaries(this)) log("warning", "Bundled geodata not extracted: the core may not start")
+
+        core.init(this) { level, message -> log(level, message) }
+        return config
+    }
+
+    /** Leaves [tunInterface] as this session's TUN (null in proxy-only) and closes the previous one if replaced. */
+    private fun openSink(start: StartContext) {
+        val params = start.params
+        val plan = SinkPlan.of(
+            proxyOnly = params.proxyOnly, reconnect = start.request.reconnect,
+            previousTunHeld = start.previousTun != null, sameParams = start.previousTunParams == params,
+        )
+        when (plan) {
+            SinkPlan.NONE -> {
+                log("info", "Proxy-only mode: skipping TUN tunnel")
+                try { start.previousTun?.close() } catch (_: Exception) {}
+            }
+            SinkPlan.REUSE -> {
+                // The ConnectionParams that established this TUN (a failed manual connect may have stored other
+                // ones — then it is rebuilt). tun2socks works on a dup'd fd, so the previous engine's shutdown did
+                // not invalidate this one.
+                tunInterface = start.previousTun
+                start.previousTun = null
+                log("info", "Reusing existing TUN fd for reconnect")
+            }
+            SinkPlan.ESTABLISH -> {
+                val spec = TunSpec.of(
+                    mtu = start.tunMtu, dnsServer = core.tunDnsServer, ipv6 = params.ipv6Enabled,
+                    vpnMode = params.vpnMode, included = params.includedPackages, excluded = params.excludedPackages,
+                    ownPackage = packageName, nowMs = System.currentTimeMillis(),
+                )
+                val builder = builder(spec)
+
+                val fdResult = nativeSetMaxFds(65536)
+                log("info", "nativeSetMaxFds result: $fdResult")
+
+                tunInterface = builder.establish() ?: throw IllegalStateException("Failed to establish TUN")
+                tunParams = params
+                // The new interface replaced the old one atomically — the sink fd can go now.
+                try { start.previousTun?.close() } catch (_: Exception) {}
+                log("info", "TUN established with IP ${spec.addresses.first().address}")
+            }
+        }
+    }
+
+    /** Starts the core on [config] and reports the session connected, unless it was replaced while starting. */
+    private fun goLive(start: StartContext, config: String) {
+        val (_, params, socksUser, socksPassword) = start.request
+        val tun = tunInterface
+        val coreParams = CoreStartParams(
+            tunFd = tun?.fd, mtu = start.tunMtu, socksPort = params.socksPort,
+            socksUser = socksUser, socksPassword = socksPassword,
+            allowIcmp = params.allowIcmp, blockQuic = params.blockQuic, vpnMode = params.vpnMode,
+            // Split tunneling: UID filter at the core level (tun2socks validator / TUN admission)
+            allowedUids = if (tun == null) emptySet()
+                else resolveUids(params.vpnMode, params.includedPackages, params.excludedPackages),
+            blockUnowned = tun != null && params.excludedPackages.isNotEmpty() && !allowTethering,
+        )
+        core.start(config, coreParams)
+        // Replaced while starting: the next step of the run stops it; don't report it connected meanwhile.
+        if (superseded(start.request)) return
+
+        if (tun == null) {
+            log("info", "xray started (proxy-only, SOCKS on port ${params.socksPort})")
+            startStatsMonitoring()
+            setConnected(params.socksPort, socksUser, socksPassword)
+            heartbeat.start(start.request.reconnect)
+            log("info", "Proxy-only mode active")
+        } else {
+            // No permanent wakelock: TUN packets wake the CPU by themselves, and
+            // reconnectInternal() takes its own timed wakelock for the cycle. In deep
+            // Doze the heartbeat stretches — Heartbeat.probeOnWake() covers wake-up.
+            startStatsMonitoring()
+            network.start()
+            setConnected(params.socksPort, socksUser, socksPassword)
+            heartbeat.start(start.request.reconnect)
+            log("info", "VPN connected successfully")
+        }
+    }
+
+    /** Undoes a failed start per [StartFailurePolicy]; a reconnect may schedule its retry. */
+    private fun onStartFailure(start: StartContext, e: Throwable) {
+        val request = start.request
+        val params = start.params
+        log("error", "Start failed: ${e.message}")
+        val wanted = reconciler.desired // read once: the decisions below agree
+        val failure = StartFailurePolicy.startFailure(
+            killSwitch = params.killSwitch, reconnect = request.reconnect, proxyOnly = params.proxyOnly,
+            hadPreviousTun = start.hadPreviousTun, newTunHeld = tunInterface != null,
+            previousTunOpen = start.previousTun != null,
+            wanted = when {
+                !superseded(request, wanted) -> StartFailurePolicy.Wanted.SAME
+                wanted is Desired.On -> StartFailurePolicy.Wanted.OTHER_START
+                else -> StartFailurePolicy.Wanted.OFF
+            },
+            maxAttempts = MAX_RECONNECT_ATTEMPTS,
+            nextAttempt = reconnectAttempts::incrementAndGet,
+        )
+        if (failure.restorePrevious) {
+            tunInterface = start.previousTun
+            tunParams = start.previousTunParams
+        } else {
+            try { start.previousTun?.close() } catch (_: Exception) {}
+        }
+        // Replaced while starting: its states belong to what is wanted now.
+        if (failure.adoptWanted) sessionAttempt = wanted.tag
+        stopVpn(resultState = failure.resultState, mayKeepSink = failure.mayKeepSink,
+            reconnecting = failure.reconnecting,
+            error = if (failure.reportError) e.message ?: e.javaClass.simpleName else null)
+        if (!failure.retry) return
+        val attempt = reconnectAttempts.get()
+        val delayMs = RECONNECT_RETRY_BASE_MS * attempt
+        log("warning", "Reconnect attempt $attempt/$MAX_RECONNECT_ATTEMPTS failed, retrying in ${delayMs}ms")
+        // A new start of the same stored session, unless something else is wanted by then.
+        mainHandler.postDelayed({
+            // Still waiting for it: not after the service stopped or a quick start that couldn't start
+            // finished the state (abortQuickConnect).
+            if (destroyed || snapshot.state != SessionState.RECONNECTING) return@postDelayed
+            // The stored session, or the failed request itself when the store has none (a failed save).
+            val again = quickStartRequest() ?: request
+            reconciler.replace(wanted, Desired.On(again, reconciler.newId()))
+        }, delayMs)
     }
 
     /** A `VpnService.Builder` for [spec]; an app that can't be allowed or disallowed (not installed) is skipped. */

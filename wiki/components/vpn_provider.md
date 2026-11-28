@@ -184,7 +184,7 @@ session runs (`VpnNotifier.nativeIdle`) — or the user turned on `pingWhileConn
 `nativeIdle` reads native's snapshot, not the shown state: native reported disconnected or error, no connect or
 disconnect is pending, and no stop is unconfirmed — a timed-out connect, or a disconnect whose deadline or failure showed `disconnected` without native (`_forceOff`); until native has reported
 once (a failed startup read leaves it unknown) a tunnel started by the tile or at boot may be running, so it is false.
-The gate is checked when a ping starts: probes already sent finish (a few seconds) if the VPN comes up meanwhile.
+The gate is checked once, when a batch starts: if the VPN comes up meanwhile the whole accepted batch still runs, including probes native still has queued (it runs eight at a time), so on a long list some reach the network after the VPN is up.
 Refused, `pingAll()` returns false (the configs screen shows why) and `pingStale()` does nothing.
 
 ## Native logs

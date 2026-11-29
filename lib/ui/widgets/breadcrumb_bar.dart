@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
@@ -21,11 +22,17 @@ class BreadcrumbBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final back = onBack ?? () => Navigator.pop(context);
+    // Read as the screen and where back goes, without the path glyphs; the tap is the node's own (excluded children
+    // take theirs with them).
     return Semantics(
       button: true,
+      label: context.l10n.navBack(current, parent),
+      excludeSemantics: true,
+      onTap: back,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onBack ?? () => Navigator.pop(context),
+        onTap: back,
         child: Container(
           // The whole bar is the back button: at least 48 dp tall.
           constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),

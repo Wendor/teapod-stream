@@ -123,7 +123,8 @@ still wider than its line (never scaling its 48 dp targets); a line of short met
   caption (`excludeSemantics`, then the node carries its own `onTap`); a control and its content are one node
   (`MergeSemantics`: the home server cell with the hint "change server", a routing mode segment with its `selected`,
   a core's name and version with its switch). Decorative glyphs (`›`, `★`, `↑ ↓`, the `0x01` index, the core
-  order number) are wrapped in `ExcludeSemantics`.
+  order number) are wrapped in `ExcludeSemantics`. A sub-screen's back bar (`BreadcrumbBar`, the DNS screen's own) is
+  one button read as the screen and where back goes (`navBack`: "DNS, back to Settings"), without `‹` and `/`.
 - Every dialog is a plain `AlertDialog` without its own colours: `dialogTheme` and `textButtonTheme` in `AppTheme`
   give the frame, title, body text and buttons; `widgets/dialog_parts.dart` adds what the theme can't —
   `DialogCancel` (muted), `DialogAction` (accent, or `danger` for deleting and lowering security) and

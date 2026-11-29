@@ -35,7 +35,7 @@ void expectFullWidthRows() {
 }
 
 /// Glyphs drawn for the look only: TalkBack must not read them.
-final decorativeGlyphs = RegExp(r'[›★↑↓]|0x\d|\[00\]');
+final decorativeGlyphs = RegExp(r'[‹›★↑↓]|0x\d|\[00\]');
 
 SemanticsNode spokenNode(Pattern label) => find.semantics.byLabel(label).evaluate().single;
 
@@ -277,4 +277,21 @@ void main() {
     await unmount(tester, c);
     handle.dispose();
   });
+
+  for (final (name, screen, label) in [
+    ('network', const NetworkSettingsScreen(), 'Network, back to Settings'),
+    ('dns', const DnsSettingsScreen(), 'DNS, back to Settings'),
+  ]) {
+    testWidgets('$name: the back bar says the screen and where back goes, without the path glyphs', (tester) async {
+      final handle = tester.ensureSemantics();
+      await setUpScreenTest();
+      final c = await pumpScreen(tester, screen);
+      final bar = spokenNode(label).getSemanticsData();
+      expect(bar.flagsCollection.isButton, isTrue);
+      expect(bar.hasAction(SemanticsAction.tap), isTrue);
+      expect(find.semantics.byLabel(RegExp('‹')), findsNothing);
+      await unmount(tester, c);
+      handle.dispose();
+    });
+  }
 }

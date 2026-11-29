@@ -104,19 +104,22 @@ class _DnsSettingsScreenState extends ConsumerState<DnsSettingsScreen> {
                   TapTarget(
                     onTap: () => Navigator.pop(context),
                     minWidth: 0,
-                    child: Row(
-                      children: [
-                        Text('‹', style: AppTheme.mono(size: 12, color: t.textMuted)),
-                        const SizedBox(width: 8),
-                        Text(
-                          context.l10n.tabSettings.toLowerCase(),
-                          style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
-                        ),
-                        const SizedBox(width: 6),
-                        Text('/', style: AppTheme.mono(size: 10, color: t.textMuted)),
-                        const SizedBox(width: 6),
-                        Text('dns', style: AppTheme.mono(size: 10, color: t.text, letterSpacing: 1)),
-                      ],
+                    label: context.l10n.navBack('DNS', context.l10n.tabSettings),
+                    child: ExcludeSemantics(
+                      child: Row(
+                        children: [
+                          Text('‹', style: AppTheme.mono(size: 12, color: t.textMuted)),
+                          const SizedBox(width: 8),
+                          Text(
+                            context.l10n.tabSettings.toLowerCase(),
+                            style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                          ),
+                          const SizedBox(width: 6),
+                          Text('/', style: AppTheme.mono(size: 10, color: t.textMuted)),
+                          const SizedBox(width: 6),
+                          Text('dns', style: AppTheme.mono(size: 10, color: t.text, letterSpacing: 1)),
+                        ],
+                      ),
                     ),
                   ),
                   TapTarget(

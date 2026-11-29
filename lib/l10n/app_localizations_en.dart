@@ -2045,5 +2045,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routingAdBlockHint => 'blocks geosite:category-ads-all and geosite:win-spy';
 
   @override
+  String navBack(String current, String parent) {
+    return '$current, back to $parent';
+  }
+
+  @override
   String get unitMs => 'ms';
 }

@@ -3728,6 +3728,12 @@ abstract class AppLocalizations {
   /// **'blocks geosite:category-ads-all and geosite:win-spy'**
   String get routingAdBlockHint;
 
+  /// TalkBack label of a sub-screen's back bar: the screen, then where back goes
+  ///
+  /// In en, this message translates to:
+  /// **'{current}, back to {parent}'**
+  String navBack(String current, String parent);
+
   /// No description provided for @unitMs.
   ///
   /// In en, this message translates to:

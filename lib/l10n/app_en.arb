@@ -1182,5 +1182,13 @@
     }
   },
   "routingAdBlockHint": "blocks geosite:category-ads-all and geosite:win-spy",
+  "navBack": "{current}, back to {parent}",
+  "@navBack": {
+    "description": "TalkBack label of a sub-screen's back bar: the screen, then where back goes",
+    "placeholders": {
+      "current": {"type": "String"},
+      "parent": {"type": "String"}
+    }
+  },
   "unitMs": "ms"
 }

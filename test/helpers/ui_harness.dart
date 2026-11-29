@@ -36,7 +36,8 @@ class FakeNative {
       'getBinaryVersions' => {
         'xray': '26.1.1',
         'xray-go': '26.1.1',
-        'xray-rust': '0.9.0',
+        // As the native side reports it: the name first.
+        'xray-rust': 'xray-rust 0.9.0 (ffi 1.17)',
         'sing-box': '1.14.4',
         'tun2socks': '1.7.3',
       },

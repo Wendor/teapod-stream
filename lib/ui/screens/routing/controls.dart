@@ -43,44 +43,53 @@ class _ModeSelector extends StatelessWidget {
                   final (dir, lab, sub) = e.value;
                   final active = routing.direction == dir;
                   return Expanded(
-                    child: Semantics(
-                      button: true,
-                      selected: active,
-                      child: Pressable(
-                        onTap: locked ? null : () => onUpdate(SettingFields.routingDirection, (_) => dir),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: active ? t.accentSoft : Colors.transparent,
-                            border: Border(right: idx < opts.length - 1 ? BorderSide(color: t.line) : BorderSide.none),
-                          ),
-                          child: Stack(
-                            children: [
-                              if (active) ...[
-                                Positioned(top: -1, left: -1, child: _NotchTick(color: t.accent, topLeft: true)),
-                                Positioned(bottom: -1, right: -1, child: _NotchTick(color: t.accent, topLeft: false)),
-                              ],
-                              Column(
-                                children: [
-                                  Text(
-                                    lab,
-                                    style: AppTheme.mono(size: 12, color: active ? t.accent : t.text, letterSpacing: 1),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    sub,
-                                    // textMuted is below AA on the highlight.
-                                    style: AppTheme.mono(
-                                      size: 9,
-                                      color: active ? t.textDim : t.textMuted,
-                                      letterSpacing: 0.5,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
+                    // One node, so the selected state sits on the button TalkBack reads.
+                    child: MergeSemantics(
+                      child: Semantics(
+                        selected: active,
+                        inMutuallyExclusiveGroup: true,
+                        child: Pressable(
+                          onTap: locked ? null : () => onUpdate(SettingFields.routingDirection, (_) => dir),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: active ? t.accentSoft : Colors.transparent,
+                              border: Border(
+                                right: idx < opts.length - 1 ? BorderSide(color: t.line) : BorderSide.none,
                               ),
-                            ],
+                            ),
+                            child: Stack(
+                              children: [
+                                if (active) ...[
+                                  Positioned(top: -1, left: -1, child: _NotchTick(color: t.accent, topLeft: true)),
+                                  Positioned(bottom: -1, right: -1, child: _NotchTick(color: t.accent, topLeft: false)),
+                                ],
+                                Column(
+                                  children: [
+                                    Text(
+                                      lab,
+                                      style: AppTheme.mono(
+                                        size: 12,
+                                        color: active ? t.accent : t.text,
+                                        letterSpacing: 1,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      sub,
+                                      // textMuted is below AA on the highlight.
+                                      style: AppTheme.mono(
+                                        size: 9,
+                                        color: active ? t.textDim : t.textMuted,
+                                        letterSpacing: 0.5,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

@@ -42,7 +42,9 @@ class _ProfileCard extends StatelessWidget {
           children: [
             SizedBox(
               width: 32,
-              child: Text(hexAddr, style: AppTheme.mono(size: 10, color: secondary)),
+              child: ExcludeSemantics(
+                child: Text(hexAddr, style: AppTheme.mono(size: 10, color: secondary)),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(

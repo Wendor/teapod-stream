@@ -118,12 +118,19 @@ still wider than its line (never scaling its 48 dp targets); a line of short met
   `Pressable` at least 48 dp high, announced as a button when it has `onTap`; a segment of a full-width selector is a `Pressable` marked `selected`. No bare
   `GestureDetector` for a tap target outside these widgets. A dense `TextField` in a dialog or a sheet gets
   `InputDecoration.constraints` of 48 dp.
+- TalkBack makes one stop per piece of information: a value is read with its title and unit (a home metric cell is
+  one `Semantics` label, "ping to server 62 ms"); a control whose visible caption repeats its label excludes the
+  caption (`excludeSemantics`, then the node carries its own `onTap`); a control and its content are one node
+  (`MergeSemantics`: the home server cell with the hint "change server", a routing mode segment with its `selected`,
+  a core's name and version with its switch). Decorative glyphs (`›`, `★`, `↑ ↓`, the `0x01` index, the core
+  order number) are wrapped in `ExcludeSemantics`.
 - Every dialog is a plain `AlertDialog` without its own colours: `dialogTheme` and `textButtonTheme` in `AppTheme`
   give the frame, title, body text and buttons; `widgets/dialog_parts.dart` adds what the theme can't —
   `DialogCancel` (muted), `DialogAction` (accent, or `danger` for deleting and lowering security) and
   `dialogField` / `dialogFieldStyle` for a text field. `test/ui/accessibility_test.dart` checks the main screens, a subscription
   group, the profile dialog and the server sheet with `androidTapTargetGuideline` and `labeledTapTargetGuideline`,
-  every screen with `textContrastGuideline` in both themes, and the tokens' contrast for every preset accent.
+  every screen with `textContrastGuideline` in both themes, the tokens' contrast for every preset accent, that no
+  screen reads a decorative glyph, and the single nodes above.
 - UI tests: `test/ui/` — smoke of every screen, interactions ([tests](tests.md)).
 
 ## Related

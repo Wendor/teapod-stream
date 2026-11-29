@@ -42,7 +42,9 @@ class _LocalGroup extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 32,
-                    child: OneLine(Text('[00]', style: AppTheme.mono(size: 10, color: t.textMuted))),
+                    child: ExcludeSemantics(
+                      child: OneLine(Text('[00]', style: AppTheme.mono(size: 10, color: t.textMuted))),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -189,7 +191,9 @@ class _SubGroup extends StatelessWidget {
     final Widget addrWidget = SizedBox(
       width: 32,
       child: OneLine(
-        Text(hexAddr, style: AppTheme.mono(size: 10, color: isActiveSubscription ? t.accent : t.textMuted)),
+        ExcludeSemantics(
+          child: Text(hexAddr, style: AppTheme.mono(size: 10, color: isActiveSubscription ? t.accent : t.textMuted)),
+        ),
       ),
     );
 

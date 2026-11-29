@@ -59,6 +59,9 @@ class _PowerCoreState extends State<_PowerCore> with SingleTickerProviderStateMi
     return Semantics(
       label: actionLabel,
       button: true,
+      // The caption repeats the label: only the label is read; the tap is then this node's own.
+      excludeSemantics: true,
+      onTap: widget.onTap,
       child: GestureDetector(
         onTap: widget.onTap,
         child: SizedBox(

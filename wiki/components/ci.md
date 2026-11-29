@@ -111,9 +111,10 @@ against `RELEASE_CERT_SHA256`; "Sign with the release key" re-signs each APK (`a
 --next-signer --ks <release> --lineage … --rotation-min-sdk-version 28`) and deletes the key; "Verify signature"
 requires a v3 signature by the release key and a lineage original → release before publishing.
 
-Both keys are needed forever: the release key signs every release, the debug key extends the lineage if the key is
-ever rotated again. The maintainer keeps both, with the lineage and the password, outside the repository (and a backup
-copy); losing the release key means installed versions can never be updated.
+Both keys are needed for every release: the re-signing step signs with the debug key and then the release key along
+the lineage. Rotating again later extends the lineage with the release key and the next key. The maintainer keeps
+both keys, with the lineage and the password, outside the repository (and a backup copy); losing the release key
+means installed versions can never be updated.
 
 ## Secrets
 

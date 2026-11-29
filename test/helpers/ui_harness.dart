@@ -101,13 +101,15 @@ Future<FakeNative> setUpScreenTest({
   return native;
 }
 
-/// Renders [screen] in the app theme ([brightness]: dark, the default theme) and [locale] (English by default).
+/// Renders [screen] in the app theme ([brightness]: dark, the default theme; [accent]: cyan) and [locale] (English by
+/// default).
 /// Returns the container for state checks.
 Future<ProviderContainer> pumpScreen(
   WidgetTester tester,
   Widget screen, {
   List<Override> overrides = const [],
   Brightness brightness = Brightness.dark,
+  Color accent = AppColors.accentCyan,
   Locale? locale,
 }) async {
   // The test font is wider than the real one: on a narrow screen overflows would be false positives.
@@ -122,7 +124,7 @@ Future<ProviderContainer> pumpScreen(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: locale,
-        theme: AppTheme.build(brightness, AppColors.accentCyan),
+        theme: AppTheme.build(brightness, accent),
         home: screen,
       ),
     ),

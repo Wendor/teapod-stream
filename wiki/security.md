@@ -74,7 +74,7 @@ that launch, where the keys already moved read as missing: a write then would la
 moved value when the move resumes. Guard: native's `secureStorageMigrationPending` (`SecureStorageMigration.kt`: the
 flag unset, and both a moved entry — the plugin's prefix in clear — and one with v9's encrypted name left in the
 plugin's file; v9 entries alone are not pending: nothing moved reads as missing, and when the plugin can't open v9 at
-all it serves its own store and never moves them; a move still unfinished after 3 launches in a row is reported as not
+all it serves its own store and never moves them; a move still unfinished after 3 launches (activities, not processes) in a row is reported as not
 pending, so a move that never finishes doesn't block the app forever) — while it is true `ProfileNotifier`
 doesn't write a default profile over missing ones but fails the load with `storageMigrationPending` ("restart the
 app"); the subscription auto-refresh at startup and on resume (`ConfigNotifier.refreshStaleIfDue`) skips that

@@ -1,5 +1,6 @@
 package com.teapodstream.teapodstream
 
+import android.app.Activity
 import android.content.Context
 
 /**
@@ -25,20 +26,26 @@ internal object SecureStorageMigration {
     private const val LAUNCHES = "pending_launches"
     const val MAX_LAUNCHES = 3
 
-    /** This process has counted its launch (Dart asks several times per launch). */
-    @Volatile private var counted = false
+    /**
+     * The launch already counted: Dart asks several times per launch. A launch is an activity with its Flutter engine —
+     * the plugin retries the move in each — not a process, which the VPN service keeps alive across UI launches.
+     */
+    private var counted = java.lang.ref.WeakReference<Activity>(null)
 
-    fun pending(context: Context): Boolean {
-        val raw = rawPending(context)
-        val guard = context.getSharedPreferences(GUARD_PREFS, Context.MODE_PRIVATE)
+    fun pending(activity: Activity): Boolean {
+        val raw = rawPending(activity)
+        val guard = activity.getSharedPreferences(GUARD_PREFS, Context.MODE_PRIVATE)
         if (!raw) {
             if (guard.contains(LAUNCHES)) guard.edit().remove(LAUNCHES).apply()
             return false
         }
         val launches = synchronized(this) {
-            val n = guard.getInt(LAUNCHES, 0) + if (counted) 0 else 1
-            if (!counted) guard.edit().putInt(LAUNCHES, n).apply()
-            counted = true
+            val first = counted.get() !== activity
+            val n = guard.getInt(LAUNCHES, 0) + if (first) 1 else 0
+            if (first) {
+                guard.edit().putInt(LAUNCHES, n).apply()
+                counted = java.lang.ref.WeakReference(activity)
+            }
             n
         }
         return withinBound(launches).also {

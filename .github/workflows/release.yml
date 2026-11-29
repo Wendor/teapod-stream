@@ -123,11 +123,12 @@ jobs:
           apks=(build/app/outputs/flutter-apk/teapod-stream-${{ matrix.abi }}-release-*.apk)
           [ -f "${apks[0]}" ] || { echo "::error::No ${{ matrix.abi }} APK"; exit 1; }
           for apk in "${apks[@]}"; do
-            # Signed by the release key, and its lineage starts with the original certificate
+            # Signed by the release key, and its lineage starts with the original certificate. With minSdk 29
+            # apksigner signs v3 only and prints the signer as "V3.0 Signer:" ("Signer #1" when v1/v2 are signed too)
             out=$("$signer" verify -v --print-certs "$apk")
             lineage=$("$signer" lineage --in "$apk" --print-certs)
             grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" <<< "$out" \
-              && grep -q "Signer #1 certificate SHA-256 digest: $RELEASE_CERT_SHA256" <<< "$out" \
+              && grep -qE "^(V3\.0 Signer:|Signer #1) certificate SHA-256 digest: $RELEASE_CERT_SHA256$" <<< "$out" \
               && grep -q "Signer #1 in lineage certificate SHA-256 digest: $CERT_SHA256" <<< "$lineage" \
               && grep -q "Signer #2 in lineage certificate SHA-256 digest: $RELEASE_CERT_SHA256" <<< "$lineage" || {
               echo "$out"; echo "$lineage"

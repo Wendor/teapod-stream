@@ -125,7 +125,8 @@ from a secret into `~/.android/debug.keystore` with `ANDROID_USER_HOME=~/.androi
 silently generates a new key) and its fingerprint is checked. The release key is decoded to `$RUNNER_TEMP` and checked
 against `RELEASE_CERT_SHA256`; "Sign with the release key" re-signs each APK (`apksigner sign --ks <debug>
 --next-signer --ks <release> --lineage … --rotation-min-sdk-version 28`) and deletes the key; "Verify signature"
-requires a v3 signature by the release key and a lineage original → release before publishing.
+requires a v3 signature by the release key and a lineage original → release before publishing. With `minSdk` 29
+apksigner signs v3 alone (Android 9+ reads it), so the APK carries no v1/v2 signature by the debug key.
 
 Both keys are needed for every release: the re-signing step signs with the debug key and then the release key along
 the lineage. Rotating again later extends the lineage with the release key and the next key. The maintainer keeps

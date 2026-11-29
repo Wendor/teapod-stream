@@ -21,6 +21,7 @@ says how, and what counts.
 | Apps' DNS queries leave outside the tunnel | the TUN's DNS address is the only resolver apps get; tun2socks hands port 53 to the core (xray `dns-out`, sing-box `hijack-dns`), which resolves with the configured server through the tunnel ([xray](components/xray_config_builder.md#dns), [sing-box](components/singbox_config_builder.md)); a server-made xray config keeps the server's DNS |
 | Traffic leaks during reconnect | TUN is kept as a sink during reconnects and hot switches; kill switch keeps it after a failure |
 | QUIC leaking when blocked | answered locally with ICMP in tun2socks, never routed `direct` |
+| A leaked or weak signing key lets someone ship an "update" | releases are signed with a dedicated RSA-4096 release key through v3 key rotation from the original debug key (the lineage in `.github/signing/`), CI checks both certificates before publishing ([CI](components/ci.md#signing)) |
 | The stored core config (server credentials) is read from `filesDir` | `QuickConnectStore` encrypts the config, its parameters and the tile name with AES-256-GCM under a non-exportable Android Keystore key (`KeystoreCipher`), the file name as associated data; a file that doesn't decrypt (a lost key, a swapped file, a damaged marker) reads as nothing saved and is removed, while any other Keystore error keeps it; a plain file of an older version (UTF-8 text, valid JSON for the config and its params) is stored encrypted on its first read ([android_native](components/android_native.md)) |
 | Backups / device transfer copy secrets | `allowBackup=false`, `dataExtractionRules` exclude everything |
 | Browsing history on disk | core access logs only at `debug`; sing-box `info` mapped to `warn` |
@@ -49,8 +50,6 @@ says how, and what counts.
   runs, including probes native has queued (eight run at a time), so on a long list some leave after the VPN is up.
   Pinging through the tunnel would measure the path from the current server to each one, not the latency a server
   is picked by, and would mix with the direct results the subscription's auto mode compares.
-- **Debug signing key.** Releases are signed with the build machine's debug key ([CI](components/ci.md#signing)) —
-  changing it would break updates for existing users.
 
 ## Data classification and storage
 

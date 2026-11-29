@@ -185,6 +185,8 @@ class VpnConfig {
         (password == null || password!.isEmpty)) {
       return AppMessage.l10n((l) => l.validateEmptyPassword);
     }
+    // Without a pinned host key the client accepts any server key: an on-path attacker could impersonate the server.
+    if (protocolSettings case SshSettings(hostKeys: [])) return AppMessage.l10n((l) => l.validateSshNoHostKey);
     return null;
   }
 

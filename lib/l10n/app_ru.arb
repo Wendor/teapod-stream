@@ -423,6 +423,7 @@
   "validateInvalidPort": "Неверный порт: {port}",
   "validateEmptyUuid": "Пустой UUID",
   "validateEmptyPassword": "Пустой пароль",
+  "validateSshNoHostKey": "SSH без ключа сервера (hk= в ссылке): за этот сервер может выдать себя любой другой",
   "dnsCustomServer": "Свой сервер",
   "coreNoneAvailable": "Нет доступных ядер.",
   "coreUnavailable": "Не загружается на этом устройстве.",

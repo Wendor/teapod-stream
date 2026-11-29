@@ -46,7 +46,8 @@ label in lists (`AWG` for WireGuard with Amnezia parameters).
 Sealed, JSON with a `type` discriminator; null for the xray protocols.
 - `WireGuardSettings` — keys, addresses, peer, PSK, MTU, reserved, allowed IPs, keepalive and
   `amnezia: AmneziaParams?` (AmneziaWG 3.1 parameters; serialized for teapod-core's `awg` endpoint).
-- `SshSettings` — user, password and/or private key (+ passphrase), pinned host keys.
+- `SshSettings` — user, password and/or private key (+ passphrase), pinned host keys; `validate()` refuses a config
+  without host keys.
 - `NaiveSettings` — user, password, `quic`, extra headers.
 
 ## Subscription (`subscription.dart`)

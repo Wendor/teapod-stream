@@ -20,7 +20,7 @@ const _trojan = 'trojan://pw@t.example:443?security=tls#Trojan%20One';
 const _hy2 = 'hy2://pass@h.example:8443#Hy';
 const _vless = 'vless://11111111-2222-4333-8444-555555555555@v.example:443?security=none#V';
 const _wg = 'wireguard://k@w.example:51820?publickey=p&address=10.0.0.2/32#W';
-const _ssh = 'ssh://root:pw@s.example:22#S';
+const _ssh = 'ssh://root:pw@s.example:22?hk=ssh-ed25519%20AAAA1#S';
 const _naive = 'naive+https://u:p@n.example:443#N';
 
 void main() {

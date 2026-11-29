@@ -824,6 +824,7 @@
   },
   "validateEmptyUuid": "Empty UUID",
   "validateEmptyPassword": "Empty password",
+  "validateSshNoHostKey": "SSH without the server's host key (hk= in the link): any server could pretend to be this one",
   "dnsCustomServer": "Custom server",
   "coreNoneAvailable": "No cores available.",
   "coreUnavailable": "Doesn't load on this device.",

@@ -109,17 +109,35 @@ internal class QuickConnectStore(private val dir: File, private val cipher: Stor
     }
 
     /**
-     * The quick start from what is stored, or null without a config or parameters. The SOCKS login is the config's own
+     * The quick start from what is stored, or null without a config or parameters, or for an SSH config without a
+     * pinned host key (removed). The SOCKS login is the config's own
      * ([socksFromConfig] reads it in the format of the session's core).
      */
     fun quickStart(socksFromConfig: (config: String, engine: CoreKind) -> Pair<String, String>): StartRequest? {
         val stored = synchronized(LOCK) {
             val params = params() ?: return null
             val config = config() ?: return null
+            // Saved by an older version, which started SSH without the server's host key: any server would be
+            // accepted. Flutter clears it when the app runs; until then boot and the tile must not start it.
+            if (unpinnedSsh(config)) {
+                clear()
+                return null
+            }
             StartRequest(config, params, "", "", attempt = 0, reconnect = true, configName = tileName())
         }
         val (user, password) = socksFromConfig(stored.config, stored.params.engine)
         return stored.copy(socksUser = user, socksPassword = password)
+    }
+
+    /** A sing-box config with an SSH outbound that pins no host key; anything that isn't such JSON is not. */
+    private fun unpinnedSsh(config: String): Boolean = try {
+        val outbounds = JSONObject(config).optJSONArray("outbounds")
+        (0 until (outbounds?.length() ?: 0)).any { i ->
+            val o = outbounds!!.optJSONObject(i)
+            o?.optString("type") == "ssh" && (o.optJSONArray("host_key")?.length() ?: 0) == 0
+        }
+    } catch (_: org.json.JSONException) {
+        false
     }
 
     /**

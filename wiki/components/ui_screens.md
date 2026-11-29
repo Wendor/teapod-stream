@@ -81,11 +81,14 @@ anyway ([profiles](profiles.md)).
 `lib/ui/theme/`: `AppTheme.build(brightness, accent)` with the `TeapodTokens` extension (`bg`, `bgElev`, `bgSunken`,
 `accent`, `accentSoft`, `text`, `textDim`, `textMuted`, `line`, `lineSoft`, `danger`, `warning`); `AppTheme.mono` / `sans`
 text helpers (minimum 11 px). Text tokens meet WCAG AA (4.5:1), tested for every preset accent: `textMuted`, the
-accent, `danger` and `warning` on every background of their theme; `text`, `textDim` and the accent on the selection
+accent (dark theme only, below), `danger` and `warning` on every background of their theme; `text`, `textDim` and the accent on the selection
 highlight (`accentSoft` laid over a background); `danger` on its banner tint (`dangerSoftAlpha`); `text`, `textDim`,
 the accent, `danger` and `warning` on their own tab tint (`tintAlpha`, the logs level filter). The dark palette is
-chosen so; `TeapodTokens.light` darkens the accent and `warning` (hue kept) until they reach 4.5:1 on
-`bgSunkenLight`, the darkest light background, and on the highlight over it, and uses `AppColors.dangerLight`.
+chosen so; `TeapodTokens.light` darkens `warning` (hue kept) until it reaches 4.5:1 on `bgSunkenLight`, the darkest
+light background, and on its tint over it, and uses `AppColors.dangerLight`. The light theme's accent is the one
+exception, by the owner's choice: it is only darkened to lightness 0.40–0.48 (hue and saturation kept, a near-gray
+one to 0.38), so the brand orange stays bright on white, below AA; the light-theme screen contrast tests run with a
+dark accent to check everything else.
 `textMuted` is below AA on a highlight or a tint: a highlighted row draws its secondary text in `textDim`, and nothing
 inside a highlighted row is highlighted again. No fixed palette colour (`AppColors.accent*`) is used for text. Text follows the system font size: the app's `textScaler` is the system one (Android's font size and accessibility
 scaling) times the app's font setting (`fontScale`: 1.0 or 1.2), capped at 2.0 (`appTextScaler`,

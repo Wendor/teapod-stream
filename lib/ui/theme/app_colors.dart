@@ -161,25 +161,24 @@ class TeapodTokens extends ThemeExtension<TeapodTokens> {
       accentSoft: a.withAlpha(_lightSoftAlpha),
       accentFade: a.withAlpha(0x14),
       danger: AppColors.dangerLight,
-      warning: _darkenAccentForLight(AppColors.accentOrange),
+      warning: _readableOnLight(AppColors.accentOrange),
     );
   }
 
   static const _lightSoftAlpha = 0x28;
 
   /// Darkens [c], hue and saturation kept, until text in it has the WCAG AA contrast (4.5:1) on every light
-  /// background, also under the selection highlight (`accentSoft` laid over it); an accent already that dark is left
-  /// as is.
-  static Color _darkenAccentForLight(Color c) {
+  /// background, also on its own tint: the warning text.
+  static Color _readableOnLight(Color c) {
     double contrast(Color fg, Color bg) {
       final (a, b) = (fg.computeLuminance(), bg.computeLuminance());
       return (max(a, b) + 0.05) / (min(a, b) + 0.05);
     }
 
-    // bgSunkenLight is the darkest light background; the highlight over it is darker still.
+    // bgSunkenLight is the darkest light background; its own tint over it (a selected tab) is darker still.
     bool readable(Color a) {
-      final highlight = Color.alphaBlend(a.withAlpha(_lightSoftAlpha), AppColors.bgSunkenLight);
-      return contrast(a, AppColors.bgSunkenLight) >= 4.5 && contrast(a, highlight) >= 4.5;
+      final tint = Color.alphaBlend(a.withAlpha(_lightSoftAlpha), AppColors.bgSunkenLight);
+      return contrast(a, AppColors.bgSunkenLight) >= 4.5 && contrast(a, tint) >= 4.5;
     }
 
     var hsl = HSLColor.fromColor(c);
@@ -187,6 +186,18 @@ class TeapodTokens extends ThemeExtension<TeapodTokens> {
       hsl = hsl.withLightness(max(0, hsl.lightness - 0.01));
     }
     return hsl.toColor();
+  }
+
+  /// Forces accent into a readable range for light backgrounds, hue kept: a chromatic accent gets lightness ~0.40–0.48
+  /// (a bright orange stays orange), a near-gray one 0.38. The accent is the brand colour: in the light theme it is
+  /// deliberately brighter than the AA 4.5:1 for small text (the owner's choice); the text tokens still meet it.
+  static Color _darkenAccentForLight(Color c) {
+    final hsl = HSLColor.fromColor(c);
+    if (hsl.lightness <= 0.48) return c;
+    if (hsl.saturation < 0.18) {
+      return hsl.withLightness(0.38).withSaturation((hsl.saturation * 0.6).clamp(0.0, 1.0)).toColor();
+    }
+    return hsl.withLightness((0.40 + hsl.saturation * 0.08).clamp(0.0, 0.48)).toColor();
   }
 
   @override

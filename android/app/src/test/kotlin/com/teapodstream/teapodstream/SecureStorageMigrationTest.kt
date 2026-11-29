@@ -1,5 +1,6 @@
 package com.teapodstream.teapodstream
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,6 +39,18 @@ class SecureStorageMigrationTest {
     fun aMoveUnfinishedForMoreThanTheBoundIsNotWaitedFor() {
         for (n in 1..SecureStorageMigration.MAX_LAUNCHES) assertTrue(SecureStorageMigration.withinBound(n))
         assertFalse(SecureStorageMigration.withinBound(SecureStorageMigration.MAX_LAUNCHES + 1))
+    }
+
+    @Test
+    fun eachLaunchCountsOnceWhateverAsksInBetween() {
+        // Two activities in one process (the VPN service keeps it): each counts once, asked again or alternating.
+        val first = Any()
+        val second = Any()
+        assertEquals(1, SecureStorageMigration.countLaunch(first, 0))
+        assertEquals(1, SecureStorageMigration.countLaunch(first, 1))
+        assertEquals(2, SecureStorageMigration.countLaunch(second, 1))
+        assertEquals(2, SecureStorageMigration.countLaunch(first, 2))
+        assertEquals(2, SecureStorageMigration.countLaunch(second, 2))
     }
 
     @Test

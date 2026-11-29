@@ -27,31 +27,32 @@ internal object SecureStorageMigration {
     const val MAX_LAUNCHES = 3
 
     /**
-     * The launch already counted: Dart asks several times per launch. A launch is an activity with its Flutter engine —
-     * the plugin retries the move in each — not a process, which the VPN service keeps alive across UI launches.
+     * The launches already counted: Dart asks several times per launch. A launch is an activity with its Flutter
+     * engine — the plugin retries the move in each — not a process, which the VPN service keeps alive across UI
+     * launches. Weak keys: a finished activity leaves the set.
      */
-    private var counted = java.lang.ref.WeakReference<Activity>(null)
+    private val counted: MutableSet<Any> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
 
     fun pending(activity: Activity): Boolean {
         val raw = rawPending(activity)
         val guard = activity.getSharedPreferences(GUARD_PREFS, Context.MODE_PRIVATE)
         if (!raw) {
+            synchronized(this) { counted.clear() }
             if (guard.contains(LAUNCHES)) guard.edit().remove(LAUNCHES).apply()
             return false
         }
         val launches = synchronized(this) {
-            val first = counted.get() !== activity
-            val n = guard.getInt(LAUNCHES, 0) + if (first) 1 else 0
-            if (first) {
-                guard.edit().putInt(LAUNCHES, n).apply()
-                counted = java.lang.ref.WeakReference(activity)
-            }
-            n
+            val stored = guard.getInt(LAUNCHES, 0)
+            countLaunch(activity, stored).also { if (it != stored) guard.edit().putInt(LAUNCHES, it).apply() }
         }
         return withinBound(launches).also {
             if (!it) android.util.Log.w("SecureStorage", "v9 migration unfinished for $launches launches: not waiting for it")
         }
     }
+
+    /** The launches after [launch] asks, [stored] before: each launch counts once, whatever asks in between. */
+    @Synchronized
+    fun countLaunch(launch: Any, stored: Int): Int = if (counted.add(launch)) stored + 1 else stored
 
     /** A move unfinished for more than [MAX_LAUNCHES] launches in a row never finishes. */
     fun withinBound(launches: Int): Boolean = launches <= MAX_LAUNCHES

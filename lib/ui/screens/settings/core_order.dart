@@ -124,6 +124,10 @@ class _CoreOrderListState extends ConsumerState<_CoreOrderList> {
                                 !available.contains(k)
                                     ? context.l10n.settingsCoreUnavailable
                                     : (widget.versions?[k.versionKey] ?? '...'),
+                                // The version string starts with the core's name, read just before.
+                                semanticsLabel: !available.contains(k)
+                                    ? null
+                                    : widget.versions?[k.versionKey]?.replaceFirst('${k.displayName} ', ''),
                                 style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5),
                               ),
                             ],

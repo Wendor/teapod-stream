@@ -272,6 +272,8 @@ void main() {
     expect(core.flagsCollection.isToggled, Tristate.isTrue);
     expect(core.hasAction(SemanticsAction.tap), isTrue);
     expect(find.semantics.byLabel(RegExp(r'^0\d')), findsNothing);
+    // The version string starts with the name: read once.
+    expect(find.semantics.byLabel(RegExp('xray-rust.*xray-rust', dotAll: true)), findsNothing);
     await unmount(tester, c);
     handle.dispose();
   });

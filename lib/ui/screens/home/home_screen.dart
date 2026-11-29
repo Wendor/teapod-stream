@@ -83,7 +83,7 @@ class HomeScreen extends ConsumerWidget {
                 t: t,
                 vpnState: vpnState,
                 protoLabel: protoLabel,
-                connectedFor: stats.connectedDuration,
+                pingMs: pingMs,
                 canToggle: canToggle,
                 disabledLabel: effectiveConfig == null ? context.l10n.homeNoConfigShort : context.l10n.homeUnsupported,
                 onToggle: () => ref.read(vpnProvider.notifier).toggle(),

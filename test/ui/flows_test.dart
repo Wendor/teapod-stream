@@ -216,7 +216,19 @@ void main() {
       const HomeScreen(),
       overrides: [ipInfoProvider.overrideWith(() => _FixedIp(const IpInfo(ip: '203.0.113.9')))],
     );
-    expect(find.textContaining(RegExp(r'^\d\d:\d\d:\d\d · 203\.0\.113\.9$')), findsOneWidget);
+    expect(find.text('203.0.113.9'), findsOneWidget);
+    await unmount(tester, c);
+  });
+
+  testWidgets('home shows the server ping before the exit country and IP', (tester) async {
+    final native = await setUpScreenTest(configs: [testConfig('1', latency: 40)], activeId: '1');
+    native.state = {'value': 'connected', 'socksPort': 2000, 'socksUser': 'u', 'socksPassword': 'p'};
+    final c = await pumpScreen(
+      tester,
+      const HomeScreen(),
+      overrides: [ipInfoProvider.overrideWith(() => _FixedIp(const IpInfo(ip: '203.0.113.9', countryCode: 'DE')))],
+    );
+    expect(find.text('40 ms · de · 203.0.113.9'), findsOneWidget);
     await unmount(tester, c);
   });
 

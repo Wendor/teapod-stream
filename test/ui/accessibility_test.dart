@@ -1,9 +1,12 @@
 import 'dart:math';
+import 'dart:ui' show Tristate;
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/semantics.dart';
 import 'package:teapodstream/core/models/app_settings.dart';
+import 'package:teapodstream/core/models/routing_settings.dart';
 import 'package:teapodstream/core/models/subscription.dart';
 import 'package:teapodstream/ui/screens/add_config_screen.dart';
 import 'package:teapodstream/ui/screens/configs/configs_screen.dart';
@@ -30,6 +33,11 @@ void expectFullWidthRows() {
     expect(row.size!.height, greaterThanOrEqualTo(kMinInteractiveDimension), reason: '${row.widget}');
   }
 }
+
+/// Glyphs drawn for the look only: TalkBack must not read them.
+final decorativeGlyphs = RegExp(r'[›★↑↓]|0x\d|\[00\]');
+
+SemanticsNode spokenNode(Pattern label) => find.semantics.byLabel(label).evaluate().single;
 
 void main() {
   final screens = <String, Widget Function()>{
@@ -60,6 +68,8 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       expectFullWidthRows();
+      final labels = find.semantics.byPredicate((n) => n.label.contains(decorativeGlyphs)).evaluate();
+      expect(labels.map((n) => n.label), isEmpty, reason: 'decorative glyphs are read');
       await unmount(tester, c);
       handle.dispose();
     });
@@ -211,9 +221,57 @@ void main() {
     final handle = tester.ensureSemantics();
     await setUpScreenTest(configs: [testConfig('1'), testConfig('2')], activeId: '1');
     final c = await pumpScreen(tester, const HomeScreen());
-    await tester.tap(find.bySemanticsLabel(RegExp('change server')));
+    await tester.tap(find.bySemanticsLabel(RegExp('^Server')));
     await settle(tester);
     await expectGuidelines(tester);
+    await unmount(tester, c);
+    handle.dispose();
+  });
+
+  testWidgets('home: one stop per metric cell, the power button and the server cell read once, with their action', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await setUpScreenTest(configs: [testConfig('1', latency: 40)], activeId: '1');
+    final c = await pumpScreen(tester, const HomeScreen());
+    // The title, the number and the unit in one node.
+    expect(find.semantics.byLabel('Ping to server 40 ms'), findsOneWidget);
+    expect(find.semantics.byLabel('Upload 0 bit/s'), findsOneWidget);
+    // The visible upper-case caption isn't read again after the label.
+    final power = spokenNode('connect').getSemanticsData();
+    expect(power.flagsCollection.isButton, isTrue);
+    expect(power.hasAction(SemanticsAction.tap), isTrue);
+    // The server cell is the button itself: its text, the action as a hint, the tap.
+    final server = spokenNode(RegExp('^Server')).getSemanticsData();
+    expect(server.hint, 'change server');
+    expect(server.flagsCollection.isButton, isTrue);
+    expect(server.hasAction(SemanticsAction.tap), isTrue);
+    await unmount(tester, c);
+    handle.dispose();
+  });
+
+  testWidgets('routing: the current mode is announced as selected', (tester) async {
+    final handle = tester.ensureSemantics();
+    await setUpScreenTest(
+      settings: const AppSettings(routing: RoutingSettings(direction: RoutingDirection.bypass)),
+    );
+    final c = await pumpScreen(tester, const RoutingScreen());
+    final except = spokenNode('EXCEPT\nmatched direct').getSemanticsData();
+    expect(except.flagsCollection.isSelected, Tristate.isTrue);
+    expect(except.hasAction(SemanticsAction.tap), isTrue);
+    expect(spokenNode('ALL\nthrough VPN').getSemanticsData().flagsCollection.isSelected, Tristate.isFalse);
+    await unmount(tester, c);
+    handle.dispose();
+  });
+
+  testWidgets('settings: a core is one switch labelled with its name, without the order number', (tester) async {
+    final handle = tester.ensureSemantics();
+    await setUpScreenTest();
+    final c = await pumpScreen(tester, const SettingsScreen());
+    final core = spokenNode(RegExp('^xray-rust')).getSemanticsData();
+    expect(core.flagsCollection.isToggled, Tristate.isTrue);
+    expect(core.hasAction(SemanticsAction.tap), isTrue);
+    expect(find.semantics.byLabel(RegExp(r'^0\d')), findsNothing);
     await unmount(tester, c);
     handle.dispose();
   });

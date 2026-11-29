@@ -67,7 +67,9 @@ class _ConfigRow extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 32,
-                    child: OneLine(Text(hexAddr, style: AppTheme.mono(size: 10, color: t.textMuted))),
+                    child: ExcludeSemantics(
+                      child: OneLine(Text(hexAddr, style: AppTheme.mono(size: 10, color: t.textMuted))),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Container(
@@ -105,7 +107,12 @@ class _ConfigRow extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (pinned) ...[Text('★', style: AppTheme.mono(size: 10, color: t.accent)), const SizedBox(width: 6)],
+                  if (pinned) ...[
+                    ExcludeSemantics(
+                      child: Text('★', style: AppTheme.mono(size: 10, color: t.accent)),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
                   if (ping != null)
                     Text('$ping ${context.l10n.unitMs}', style: AppTheme.mono(size: 11, color: t.accent)),
                   trailing,

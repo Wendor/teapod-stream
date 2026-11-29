@@ -49,7 +49,9 @@ class _KVRowTap extends StatelessWidget {
               children: [
                 Text(v, style: AppTheme.mono(size: 11, color: t.accent)),
                 const SizedBox(width: 6),
-                Text('›', style: AppTheme.mono(size: 14, color: t.textMuted)),
+                ExcludeSemantics(
+                  child: Text('›', style: AppTheme.mono(size: 14, color: t.textMuted)),
+                ),
               ],
             ),
           ],
@@ -114,7 +116,9 @@ class _ProfilesRow extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ExcludeSemantics(
+              child: Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ),
           ],
         ),
       ),

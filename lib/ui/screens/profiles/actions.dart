@@ -120,7 +120,9 @@ class _ExportRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ExcludeSemantics(
+              child: Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ),
           ],
         ),
       ),

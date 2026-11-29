@@ -365,7 +365,9 @@ class _RoutingBody extends StatelessWidget {
                         style: AppTheme.mono(size: 10, color: t.textDim),
                       ),
                       const Spacer(),
-                      Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+                      ExcludeSemantics(
+                        child: Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+                      ),
                     ],
                   ),
                 ),

@@ -72,7 +72,9 @@ class _PinnedGroup extends StatelessWidget {
             children: [
               SizedBox(
                 width: 32,
-                child: OneLine(Text('[★]', style: AppTheme.mono(size: 10, color: t.accent))),
+                child: ExcludeSemantics(
+                  child: OneLine(Text('[★]', style: AppTheme.mono(size: 10, color: t.accent))),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -147,7 +149,9 @@ class _LostPinRow extends StatelessWidget {
             children: [
               SizedBox(
                 width: 32,
-                child: OneLine(Text(hexAddr, style: AppTheme.mono(size: 10, color: t.textMuted))),
+                child: ExcludeSemantics(
+                  child: OneLine(Text(hexAddr, style: AppTheme.mono(size: 10, color: t.textMuted))),
+                ),
               ),
               const SizedBox(width: 10),
               Container(

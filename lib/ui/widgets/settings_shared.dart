@@ -186,7 +186,9 @@ class SetRowChev extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ExcludeSemantics(
+              child: Text('›', style: AppTheme.mono(size: 16, color: t.textMuted)),
+            ),
           ],
         ),
       ),

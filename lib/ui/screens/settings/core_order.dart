@@ -101,30 +101,42 @@ class _CoreOrderListState extends ConsumerState<_CoreOrderList> {
                 ),
                 SizedBox(
                   width: 26,
-                  child: Text('0${i + 1}', style: AppTheme.mono(size: 10, color: t.textMuted)),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        k.displayName,
-                        style: AppTheme.sans(size: 14, color: usable.contains(k) ? t.text : t.textMuted),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        !available.contains(k)
-                            ? context.l10n.settingsCoreUnavailable
-                            : (widget.versions?[k.versionKey] ?? '...'),
-                        style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5),
-                      ),
-                    ],
+                  // The reading order already tells the priority.
+                  child: ExcludeSemantics(
+                    child: Text('0${i + 1}', style: AppTheme.mono(size: 10, color: t.textMuted)),
                   ),
                 ),
-                SetSquareSwitch(
-                  t: t,
-                  value: !settings.disabledCores.contains(k),
-                  onChanged: locked ? null : (on) => toggle(k, on),
+                // The core's name and version are the switch's label: one stop per core.
+                Expanded(
+                  child: MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                k.displayName,
+                                style: AppTheme.sans(size: 14, color: usable.contains(k) ? t.text : t.textMuted),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                !available.contains(k)
+                                    ? context.l10n.settingsCoreUnavailable
+                                    : (widget.versions?[k.versionKey] ?? '...'),
+                                style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 0.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SetSquareSwitch(
+                          t: t,
+                          value: !settings.disabledCores.contains(k),
+                          onChanged: locked ? null : (on) => toggle(k, on),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),

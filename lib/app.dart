@@ -196,6 +196,9 @@ class _ConsoleTabBar extends ConsumerWidget {
                     label: item.label,
                     button: true,
                     selected: active,
+                    // The caption repeats the label: only the label is read; the tap is then this node's own.
+                    excludeSemantics: true,
+                    onTap: () => onTap(idx),
                     child: GestureDetector(
                       onTap: () => onTap(idx),
                       behavior: HitTestBehavior.opaque,

@@ -168,6 +168,25 @@ void main() {
     await unmount(tester, c);
   });
 
+  testWidgets('on a narrow screen the configs header puts its buttons under the title', (tester) async {
+    await setUpScreenTest(configs: [testConfig('1')], activeId: '1');
+    final c = await pumpScreen(tester, const ConfigsScreen());
+    final title = find.text('CONFIGS');
+    final add = find.bySemanticsLabel('add');
+    // Wide: the buttons sit beside the title.
+    expect(tester.getTopLeft(add).dy, lessThan(tester.getBottomLeft(title).dy));
+    // 320 dp: under the subtitle, which keeps the width of the panel (not squeezed into a column of letters).
+    tester.view.physicalSize = const Size(320 * 2.5, 3000);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(add).dy,
+      greaterThan(tester.getBottomLeft(find.text('subscriptions · own · imported')).dy),
+    );
+    expect(tester.getSize(find.text('subscriptions · own · imported')).width, greaterThan(200));
+    await unmount(tester, c);
+  });
+
   testWidgets('configs screen lists standalone configs and subscriptions', (tester) async {
     await setUpScreenTest(
       configs: [

@@ -3,10 +3,15 @@ package com.teapodstream.teapodstream
 import android.content.Context
 
 /**
- * Whether flutter_secure_storage (10.x) still has data of its v9 (EncryptedSharedPreferences) to move. The plugin moves
- * it key by key and sets its "migrated" flag only after the last one; a migration that failed midway reads from the
- * old store for that session, where the keys already moved are missing — Dart must not take them as empty then
- * (`ProfileNotifier`). The next launch resumes the migration. Reads the plugin's files, never writes them.
+ * Whether flutter_secure_storage (10.x) is midway through moving its v9 (EncryptedSharedPreferences) data. The plugin
+ * moves it key by key (written under its prefix, then removed from v9) and sets its "migrated" flag only after the last
+ * one; a migration that failed midway reads from the old store for that session, where the keys already moved are
+ * missing — Dart must not take them as empty then (`ProfileNotifier`). The next launch resumes the migration.
+ *
+ * Nothing moved yet (v9 entries only) is not pending: the plugin then reads a complete v9 store, or — when it can't
+ * open v9 at all — its own store, and never moves anything. A move that stays unfinished for [MAX_LAUNCHES] launches in
+ * a row is taken as one that never finishes: reported as not pending, so the app writes to the store the plugin uses
+ * instead of waiting forever. Reads the plugin's files, never writes them; counts the launches in its own preferences.
  */
 internal object SecureStorageMigration {
     private const val DATA_PREFS = "FlutterSecureStorage"
@@ -16,8 +21,35 @@ internal object SecureStorageMigration {
     private const val KEY_PREFIX = "VGhpcyBpcyB0aGUgcHJlZml4IGZvciBhIHNlY3VyZSBzdG9yYWdlCg"
     private const val MARKER_PREFIX = "FlutterSecureSAlgorithm"
     private const val ESP_KEYSET_PREFIX = "__androidx_security_crypto_encrypted_prefs_"
+    private const val GUARD_PREFS = "secure_storage_guard"
+    private const val LAUNCHES = "pending_launches"
+    const val MAX_LAUNCHES = 3
+
+    /** This process has counted its launch (Dart asks several times per launch). */
+    @Volatile private var counted = false
 
     fun pending(context: Context): Boolean {
+        val raw = rawPending(context)
+        val guard = context.getSharedPreferences(GUARD_PREFS, Context.MODE_PRIVATE)
+        if (!raw) {
+            if (guard.contains(LAUNCHES)) guard.edit().remove(LAUNCHES).apply()
+            return false
+        }
+        val launches = synchronized(this) {
+            val n = guard.getInt(LAUNCHES, 0) + if (counted) 0 else 1
+            if (!counted) guard.edit().putInt(LAUNCHES, n).apply()
+            counted = true
+            n
+        }
+        return withinBound(launches).also {
+            if (!it) android.util.Log.w("SecureStorage", "v9 migration unfinished for $launches launches: not waiting for it")
+        }
+    }
+
+    /** A move unfinished for more than [MAX_LAUNCHES] launches in a row never finishes. */
+    fun withinBound(launches: Int): Boolean = launches <= MAX_LAUNCHES
+
+    private fun rawPending(context: Context): Boolean {
         val config = context.getSharedPreferences(CONFIG_PREFS, Context.MODE_PRIVATE)
         val migrated = if (config.contains(MIGRATED)) {
             config.getBoolean(MIGRATED, false)
@@ -30,9 +62,10 @@ internal object SecureStorageMigration {
     /**
      * [dataKeys] — the raw keys of the plugin's data file, which v9 and v10 share: v10 entries carry the plugin's
      * prefix in clear, v9 entries have encrypted names; besides them only v9's keysets and the plugin's old markers.
+     * Pending: the flag unset, and both a moved entry and a v9 one left.
      */
     fun isPending(migrated: Boolean, dataKeys: Collection<String>): Boolean =
-        !migrated && dataKeys.any {
+        !migrated && dataKeys.any { it.startsWith(KEY_PREFIX) } && dataKeys.any {
             !it.startsWith(KEY_PREFIX) && !it.startsWith(MARKER_PREFIX) && !it.startsWith(ESP_KEYSET_PREFIX)
         }
 }

@@ -28,6 +28,19 @@ class SecureStorageMigrationTest {
     }
 
     @Test
+    fun v9EntriesWithNothingMovedAreNotPending() {
+        // Nothing moved (a move that failed on its first key, or a v9 store the plugin can't open): nothing reads as
+        // missing, and a store the plugin never moves would block the load forever.
+        assertFalse(SecureStorageMigration.isPending(false, keysets + "AU8zk1Lq2xFv0e==" + "Bc9x0Pq=="))
+    }
+
+    @Test
+    fun aMoveUnfinishedForMoreThanTheBoundIsNotWaitedFor() {
+        for (n in 1..SecureStorageMigration.MAX_LAUNCHES) assertTrue(SecureStorageMigration.withinBound(n))
+        assertFalse(SecureStorageMigration.withinBound(SecureStorageMigration.MAX_LAUNCHES + 1))
+    }
+
+    @Test
     fun theFlagEndsIt() {
         assertFalse(SecureStorageMigration.isPending(true, keysets + "AU8zk1Lq2xFv0e=="))
     }

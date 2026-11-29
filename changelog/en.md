@@ -1,5 +1,18 @@
 # English
 
+## 1.9.3
+
+- Home describes the connection state in words and shows the server ping next to the exit IP (#373, #407)
+- Clearer headings and labels, one language rule across the app; routing modes have plain names (#374, #375)
+- The light theme keeps the bright accent; the configs header fits narrow screens (#405, #406)
+- TalkBack reads each value and control once, without decorative glyphs; the back bar says where it goes (#376, #411)
+- Pings no longer go out while the VPN is up unless allowed in settings (#382)
+- A custom geodata source without checksums installs only files you confirmed (#378)
+- The saved connection used by the tile and autostart is encrypted with a Keystore key (#379)
+- SSH configs without the server's host key (`hk=`) are refused: any server could pretend to be yours
+- Releases are signed with a dedicated key through Android key rotation; updates install over earlier versions as before (#381)
+- After an interrupted storage upgrade the app no longer replaces your profiles with defaults, and no longer waits forever when the old storage can't be opened (#380, #410)
+
 ## 1.9.2
 
 - Muted text in the dark theme and accent text in the light theme are easier to read (WCAG AA contrast); TalkBack announces tappable rows as buttons

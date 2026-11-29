@@ -1435,6 +1435,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validateEmptyPassword => 'Empty password';
 
   @override
+  String get validateSshNoHostKey =>
+      'SSH without the server\'s host key (hk= in the link): any server could pretend to be this one';
+
+  @override
   String get dnsCustomServer => 'Custom server';
 
   @override

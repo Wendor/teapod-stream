@@ -1,8 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teapodstream/core/interfaces/vpn_engine.dart';
 import 'package:teapodstream/core/models/protocol_settings.dart';
 import 'package:teapodstream/core/models/vpn_config.dart';
+import 'package:teapodstream/l10n/l10n.dart';
 import 'package:teapodstream/protocols/parsers/ssh_parser.dart';
+import 'package:teapodstream/protocols/singbox/singbox_config_builder.dart';
 import 'package:teapodstream/protocols/singbox/singbox_outbound.dart';
 import 'package:teapodstream/protocols/xray/vless_parser.dart';
 
@@ -12,7 +15,7 @@ SshSettings _ssh(VpnConfig c) => c.protocolSettings! as SshSettings;
 
 void main() {
   test('password login', () {
-    final c = SshParser.parseUri('ssh://root:p%40ss@1.2.3.4:2222#Box%20SSH')!;
+    final c = SshParser.parseUri('ssh://root:p%40ss@1.2.3.4:2222?hk=ssh-ed25519%20AAAA1#Box%20SSH')!;
     expect(c.protocol, VpnProtocol.ssh);
     expect([c.address, c.port, c.name], ['1.2.3.4', 2222, 'Box SSH']);
     expect(_ssh(c).user, 'root');
@@ -20,6 +23,13 @@ void main() {
     expect(c.validate(), isNull);
     expect(VlessParser.parseUri('ssh://root:pw@h.example')?.port, 22);
     expect(SshParser.parseUri('ssh://root:pw@h.example')!.name, 'SSH h.example');
+  });
+
+  test('a config without the server host key is refused: any server could impersonate it', () {
+    final c = SshParser.parseUri('ssh://root:pw@h.example:22')!;
+    expect(_ssh(c).hostKeys, isEmpty);
+    expect(c.validate()?.localize(lookupAppLocalizations(const Locale('en'))), contains('host key'));
+    expect(SingBoxConfigBuilder.unsupportedReason(c), isNotNull);
   });
 
   test('private key with passphrase and host keys', () {

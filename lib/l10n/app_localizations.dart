@@ -2630,6 +2630,12 @@ abstract class AppLocalizations {
   /// **'Empty password'**
   String get validateEmptyPassword;
 
+  /// No description provided for @validateSshNoHostKey.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH without the server\'s host key (hk= in the link): any server could pretend to be this one'**
+  String get validateSshNoHostKey;
+
   /// No description provided for @dnsCustomServer.
   ///
   /// In en, this message translates to:

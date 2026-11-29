@@ -38,6 +38,22 @@ class QuickConnectStoreTest {
     }
 
     @Test
+    fun anSshConfigWithoutAHostKeyIsNotQuickStartedAndIsRemoved() {
+        store.save("""{"outbounds":[{"type":"direct"},{"type":"ssh","server":"h"}]}""", params, tileName = "Ssh")
+        assertNull(store.quickStart(fromConfig))
+        assertNull(store.config())
+        assertNull(store.params())
+        assertNull(store.tileName())
+    }
+
+    @Test
+    fun anSshConfigWithAHostKeyIsQuickStarted() {
+        val config = """{"outbounds":[{"type":"ssh","server":"h","host_key":["ssh-ed25519 AAAA1"]}]}"""
+        store.save(config, params)
+        assertEquals(config, store.quickStart(fromConfig)?.config)
+    }
+
+    @Test
     fun aPlainFileOfAnOlderVersionIsReadAndStoredEncrypted() {
         val plain = """{"log":{"loglevel":"warning"}}"""
         File(dir, QuickConnectStore.CONFIG).writeText(plain)

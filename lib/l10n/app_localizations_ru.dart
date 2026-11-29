@@ -1461,6 +1461,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get validateEmptyPassword => 'Пустой пароль';
 
   @override
+  String get validateSshNoHostKey =>
+      'SSH без ключа сервера (hk= в ссылке): за этот сервер может выдать себя любой другой';
+
+  @override
   String get dnsCustomServer => 'Свой сервер';
 
   @override

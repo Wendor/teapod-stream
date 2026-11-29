@@ -28,8 +28,14 @@ internal data class StartRequest(
  * a quick start never pairs one session's config with another's params. The tile, boot, the notification, a system restart and
  * `reconnectInternal` start from it without Flutter. The only reader and writer of these files; every write goes
  * through a temp file and a rename, so a reader never sees half a file.
+ *
+ * The config, its params and the tile name are encrypted by [cipher] ([KeystoreCipher] in the app): `MAGIC`, then the
+ * cipher's output, the file name as associated data. A file that doesn't decrypt (a lost key, a swapped or corrupt
+ * file, a damaged marker) reads as missing and is removed — the next connect from the app saves a new one; any other
+ * Keystore error only fails that read and keeps the file. A plain file of an older
+ * version is read once and stored encrypted; if that write fails it stays plain and is retried on the next read.
  */
-internal class QuickConnectStore(private val dir: File) {
+internal class QuickConnectStore(private val dir: File, private val cipher: StoreCipher) {
 
     fun config(): String? = synchronized(LOCK) { read(CONFIG) }
 
@@ -116,26 +122,88 @@ internal class QuickConnectStore(private val dir: File) {
         return stored.copy(socksUser = user, socksPassword = password)
     }
 
-    /** Null when missing or unreadable (also removed between the check and the read). */
-    private fun read(name: String): String? = try {
-        File(dir, name).takeIf { it.exists() }?.readText()
-    } catch (_: java.io.IOException) {
-        null
+    /**
+     * Null when missing, unreadable or undecryptable (also removed between the check and the read). Under [LOCK].
+     * Only what proves the file bad removes it — a failed tag, a lost key, unmarked bytes that aren't an older
+     * version's text; a Keystore that fails for the moment leaves it for the next read.
+     */
+    private fun read(name: String): String? {
+        val file = File(dir, name)
+        val bytes = try {
+            file.takeIf { it.exists() }?.readBytes()
+        } catch (_: java.io.IOException) {
+            null
+        } ?: return null
+        if (!bytes.startsWith(MAGIC)) {
+            val text = legacyText(name, bytes)
+            if (text == null) {
+                file.delete() // a damaged marker or a foreign file: not a config to start
+                return null
+            }
+            // Plain, from an older version: stored encrypted from now on (a failed write keeps it for the next read).
+            try {
+                write(name, text)
+            } catch (_: Exception) {
+            }
+            return text
+        }
+        return try {
+            String(cipher.decrypt(bytes.copyOfRange(MAGIC.size, bytes.size), name.toByteArray()), Charsets.UTF_8)
+        } catch (e: Exception) {
+            if (provesBad(e)) file.delete()
+            null
+        }
     }
 
     private fun write(name: String, text: String) {
+        val data = MAGIC + cipher.encrypt(text.toByteArray(Charsets.UTF_8), name.toByteArray())
         // A temp file of its own per write: the activity and the service may write the same file at once.
         val tmp = File.createTempFile("$name.", ".tmp", dir)
         try {
-            tmp.writeText(text)
+            tmp.writeBytes(data)
             if (!tmp.renameTo(File(dir, name))) throw java.io.IOException("rename failed: $name")
         } finally {
             tmp.delete() // after a rename there is nothing under the temp name
         }
     }
 
+    /**
+     * An older version's plain file: UTF-8 text without control characters, and JSON for the config and its
+     * params; null for anything else (an encrypted file whose marker got damaged).
+     */
+    private fun legacyText(name: String, bytes: ByteArray): String? {
+        val text = try {
+            Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString()
+        } catch (_: java.nio.charset.CharacterCodingException) {
+            return null
+        }
+        if (text.any { it < ' ' && it !in "\t\n\r" }) return null
+        if (name != TILE_NAME) {
+            try {
+                JSONObject(text)
+            } catch (_: org.json.JSONException) {
+                return null
+            }
+        }
+        return text
+    }
+
+    /**
+     * The file will never decrypt: a failed tag (damaged, swapped, or made by a key that is gone — a lost key is
+     * replaced by a new one, which fails the old files' tags), too short to hold an IV, or a key invalidated for good.
+     * Keystore wraps operational errors in other exceptions (`InvalidKeyException`, `UnrecoverableKeyException`
+     * among them), so anything else keeps the file.
+     */
+    private fun provesBad(e: Exception) = e is javax.crypto.AEADBadTagException || e is IllegalArgumentException ||
+        e is android.security.keystore.KeyPermanentlyInvalidatedException
+
+    private fun ByteArray.startsWith(prefix: ByteArray) =
+        size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
+
     companion object {
         private val LOCK = Any()
+        /** Marks an encrypted file; a plain one starts with `{` (JSON) or a name. */
+        private val MAGIC = byteArrayOf(0, 'T'.code.toByte(), 'Q'.code.toByte(), 1)
         const val CONFIG = "xray_config.json"
         const val PARAMS = "last_connection_meta.json"
         /** Older versions kept the login here too; removed by [save] and [clear]. */

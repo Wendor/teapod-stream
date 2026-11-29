@@ -12,7 +12,7 @@ import org.junit.Test
 
 class QuickConnectStoreTest {
     private val dir: File = Files.createTempDirectory("qc").toFile()
-    private val store = QuickConnectStore(dir)
+    private val store = QuickConnectStore(dir, TestStoreCipher)
     private val params = ConnectionParams(
         socksPort = 2080, excludedPackages = listOf("a.b"), includedPackages = emptyList(),
         vpnMode = VpnMode.ALL_EXCEPT, ssPrefix = null, proxyOnly = false, showNotification = true,
@@ -26,6 +26,99 @@ class QuickConnectStoreTest {
         assertEquals("{config}", store.config())
         assertEquals(params, store.params())
         assertTrue(dir.listFiles()!!.none { it.name.endsWith(".tmp") })
+    }
+
+    @Test
+    fun storedFilesHoldNoPlainText() {
+        store.save("""{"outbounds":[{"password":"server-secret"}]}""", params, tileName = "Oslo")
+        for (name in listOf(QuickConnectStore.CONFIG, QuickConnectStore.PARAMS, QuickConnectStore.TILE_NAME)) {
+            val text = String(File(dir, name).readBytes(), Charsets.ISO_8859_1)
+            assertFalse(name, text.contains("server-secret") || text.contains("Oslo") || text.contains("socksPort"))
+        }
+    }
+
+    @Test
+    fun aPlainFileOfAnOlderVersionIsReadAndStoredEncrypted() {
+        val plain = """{"log":{"loglevel":"warning"}}"""
+        File(dir, QuickConnectStore.CONFIG).writeText(plain)
+        File(dir, QuickConnectStore.PARAMS).writeText(params.toJson().toString())
+        assertEquals(plain, store.config())
+        assertEquals(params, store.params())
+        assertFalse(String(File(dir, QuickConnectStore.CONFIG).readBytes(), Charsets.ISO_8859_1).contains("loglevel"))
+        assertEquals(plain, QuickConnectStore(dir, TestStoreCipher).config())
+    }
+
+    @Test
+    fun aFileThatDoesNotDecryptReadsAsNothingSavedAndIsRemoved() {
+        store.save("{config}", params)
+        TestStoreCipher.rotate() // the key is gone
+        try {
+            assertNull(store.quickStart(fromConfig))
+            assertNull(store.config())
+            assertFalse(File(dir, QuickConnectStore.CONFIG).exists())
+            assertFalse(File(dir, QuickConnectStore.PARAMS).exists())
+            // The next save works with the new key.
+            store.save("{new}", params)
+            assertEquals("{new}", store.config())
+        } finally {
+            TestStoreCipher.rotate()
+        }
+    }
+
+    @Test
+    fun aFileSwappedForAnotherOneDoesNotDecrypt() {
+        store.save("{config}", params)
+        File(dir, QuickConnectStore.PARAMS).copyTo(File(dir, QuickConnectStore.CONFIG), overwrite = true)
+        assertNull(store.config())
+    }
+
+    @Test
+    fun anEncryptedFileWithADamagedMarkerReadsAsNothingSavedAndIsRemoved() {
+        store.save("{config}", params, tileName = "Oslo")
+        for (name in listOf(QuickConnectStore.CONFIG, QuickConnectStore.TILE_NAME)) {
+            val f = File(dir, name)
+            f.writeBytes(f.readBytes().also { it[0] = 1 })
+        }
+        assertNull(store.config())
+        assertNull(store.tileName())
+        assertFalse(File(dir, QuickConnectStore.CONFIG).exists())
+        assertFalse(File(dir, QuickConnectStore.TILE_NAME).exists())
+    }
+
+    @Test
+    fun aPlainTileNameOfAnOlderVersionIsRead() {
+        File(dir, QuickConnectStore.TILE_NAME).writeText("Осло")
+        assertEquals("Осло", store.tileName())
+    }
+
+    @Test
+    fun unmarkedTextThatIsNotJsonReadsAsNothingSavedAndIsRemoved() {
+        File(dir, QuickConnectStore.CONFIG).writeText("{plain}")
+        File(dir, QuickConnectStore.PARAMS).writeText("{\"socksPort\":")
+        assertNull(store.config())
+        assertNull(store.params())
+        assertFalse(File(dir, QuickConnectStore.CONFIG).exists())
+        assertFalse(File(dir, QuickConnectStore.PARAMS).exists())
+    }
+
+    @Test
+    fun keystoreErrorsThatDoNotProveTheFileBadKeepIt() {
+        // Keystore wraps operational failures in these too.
+        val errors = listOf(
+            java.security.ProviderException("keystore busy"),
+            java.security.InvalidKeyException("system error"),
+            java.security.UnrecoverableKeyException("key lookup failed"),
+        )
+        store.save("{config}", params)
+        for (error in errors) {
+            val failing = object : StoreCipher by TestStoreCipher {
+                override fun decrypt(data: ByteArray, aad: ByteArray): ByteArray = throw error
+            }
+            assertNull(QuickConnectStore(dir, failing).params())
+            assertNull(QuickConnectStore(dir, failing).config())
+            assertEquals(error.toString(), "{config}", store.config())
+            assertEquals(params, store.params())
+        }
     }
 
     @Test
@@ -89,7 +182,7 @@ class QuickConnectStoreTest {
         val writers = (1..2).map { w ->
             Thread {
                 // A store of its own per writer, as the activity and the service have.
-                val own = QuickConnectStore(dir)
+                val own = QuickConnectStore(dir, TestStoreCipher)
                 go.await()
                 try {
                     repeat(500) { i ->
@@ -106,7 +199,7 @@ class QuickConnectStoreTest {
         var checked = 0
         val failures = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
         val reader = Thread {
-            val own = QuickConnectStore(dir)
+            val own = QuickConnectStore(dir, TestStoreCipher)
             go.await()
             // Reads for as long as the writers write, so every read overlaps a replacement.
             while (writing.get() > 0) {

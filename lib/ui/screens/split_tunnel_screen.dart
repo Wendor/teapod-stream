@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../core/models/app_message.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,12 +52,35 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).extension<TeapodTokens>()!;
     final appsAsync = ref.watch(installedAppsProvider);
-    final settings = ref.watch(settingsProvider).maybeWhen(data: (d) => d, orElse: () => null);
-    final isOnlySelected = settings?.vpnMode == VpnMode.onlySelected;
-    final packages = isOnlySelected ? (settings?.includedPackages ?? {}) : (settings?.excludedPackages ?? {});
+    final settingsAsync = ref.watch(settingsProvider);
+    final l = context.l10n;
+    final settings = settingsAsync.value;
+    // Until the settings load nothing here shows defaults as if they were stored: a failed load shows why.
+    if (settings == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              BreadcrumbBar(t: t, parent: l.tabRouting, current: l.routingSplitTunnel),
+              Expanded(
+                child: Center(
+                  child: settingsAsync.hasError
+                      ? Text(
+                          l.commonErrorWith(ReasonException.ofError(settingsAsync.error!).localize(l)),
+                          style: AppTheme.mono(size: 12, color: t.danger),
+                        )
+                      : CircularProgressIndicator(color: t.accent, strokeWidth: 1.5),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final isOnlySelected = settings.vpnMode == VpnMode.onlySelected;
+    final packages = isOnlySelected ? settings.includedPackages : settings.excludedPackages;
 
-    final modeLabel = isOnlySelected ? 'ONLY' : 'EXCEPT';
-    final countStr = packages.length.toString().padLeft(2, '0');
+    final modeLabel = isOnlySelected ? l.splitModeOnly : l.splitModeExcept;
 
     return Scaffold(
       body: SafeArea(
@@ -71,17 +95,29 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('teapod.stream // apps', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-                  Text('sel[$countStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+                  // The address line gives way: the count stays whole on a narrow screen.
+                  Flexible(
+                    child: Text(
+                      'teapod.stream // apps',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    l.splitCount(packages.length),
+                    style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+                  ),
                 ],
               ),
             ),
-            BreadcrumbBar(t: t, parent: 'routing', current: 'split-tunnel'),
+            BreadcrumbBar(t: t, parent: l.tabRouting, current: l.routingSplitTunnel),
             // ── Hero panel ────────────────────────────────────────
             HeroPanel(
               t: t,
               tagline: context.l10n.splitTagline,
-              title: 'APPS',
+              title: l.splitTitle,
               subtitle: Text(
                 isOnlySelected
                     ? context.l10n.splitSelectedOnly(packages.length)
@@ -98,13 +134,9 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
             SetRowToggle(
               t: t,
               title: context.l10n.routingSplitTunnel,
-              hint: settings?.splitTunnelingEnabled == true ? context.l10n.splitEnabled : context.l10n.splitDisabled,
-              value: settings?.splitTunnelingEnabled ?? false,
-              onChange: (v) {
-                if (settings != null) {
-                  _set(SettingFields.splitTunnelingEnabled, v);
-                }
-              },
+              hint: settings.splitTunnelingEnabled ? context.l10n.splitEnabled : context.l10n.splitDisabled,
+              value: settings.splitTunnelingEnabled,
+              onChange: (v) => _set(SettingFields.splitTunnelingEnabled, v),
             ),
             // ── Mode selector ─────────────────────────────────────
             Container(
@@ -122,13 +154,12 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                   Text(context.l10n.splitVpnMode, style: AppTheme.sans(size: 14, color: t.text)),
                   SetSegSquare(
                     t: t,
-                    value: settings?.vpnMode.name ?? '',
+                    value: settings.vpnMode.name,
                     opts: [
                       (VpnMode.onlySelected.name, context.l10n.splitModeOnly),
                       (VpnMode.allExcept.name, context.l10n.splitModeExcept),
                     ],
                     onChanged: (v) {
-                      if (settings == null) return;
                       final mode = VpnMode.values.byName(v);
                       _set(SettingFields.vpnMode, mode);
                     },
@@ -136,7 +167,7 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
                 ],
               ),
             ),
-            if (settings != null && settings.splitTunnelingEnabled && settings.vpnMode == VpnMode.allExcept) ...[
+            if (settings.splitTunnelingEnabled && settings.vpnMode == VpnMode.allExcept) ...[
               SetRowToggle(
                 t: t,
                 title: context.l10n.splitTethering,
@@ -206,7 +237,10 @@ class _SplitTunnelScreenState extends ConsumerState<SplitTunnelScreen> {
               child: appsAsync.when(
                 loading: () => Center(child: CircularProgressIndicator(color: t.accent, strokeWidth: 1.5)),
                 error: (e, _) => Center(
-                  child: Text(context.l10n.commonErrorWith('$e'), style: AppTheme.mono(size: 12, color: t.danger)),
+                  child: Text(
+                    context.l10n.commonErrorWith(ReasonException.ofError(e).localize(context.l10n)),
+                    style: AppTheme.mono(size: 12, color: t.danger),
+                  ),
                 ),
                 data: (apps) {
                   if (!_ghostsCleaned) {

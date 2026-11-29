@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:teapodstream/core/models/app_message.dart';
+import 'package:teapodstream/providers/profile_provider.dart';
 import 'package:teapodstream/core/models/subscription.dart';
 import 'package:teapodstream/core/services/log_service.dart';
 import 'package:teapodstream/providers/config_provider.dart';
@@ -12,7 +14,7 @@ import 'package:teapodstream/ui/screens/configs/configs_screen.dart';
 import 'package:teapodstream/ui/screens/dns_settings_screen.dart';
 import 'package:teapodstream/ui/screens/home/home_screen.dart';
 import 'package:teapodstream/ui/screens/logs_screen.dart';
-import 'package:teapodstream/ui/screens/profiles_screen.dart';
+import 'package:teapodstream/ui/screens/profiles/profiles_screen.dart';
 import 'package:teapodstream/ui/screens/split_tunnel_screen.dart';
 
 import '../helpers/ui_harness.dart';
@@ -58,7 +60,7 @@ void main() {
 
   group('home says the session state in words', () {
     final cases = <String, (Map<String, Object?>, List<Pattern>)>{
-      'connected': ({'value': 'connected'}, ['Connected', RegExp(r'^\d\d:\d\d:\d\d · ')]),
+      'connected': ({'value': 'connected'}, ['Connected', RegExp(r'^(— · —|IP not detected)$')]),
       'connecting': ({'value': 'connecting'}, ['Connecting', 'establishing connection…']),
       'disconnecting': ({'value': 'disconnecting'}, ['Disconnecting', 'closing session…']),
       'disconnected': ({'value': 'disconnected'}, ['Not connected', 'tap to connect']),
@@ -111,6 +113,80 @@ void main() {
     });
   });
 
+  testWidgets('home says when the stored data are still being upgraded', (tester) async {
+    await setUpScreenTest(configs: [testConfig('1')], activeId: '1');
+    final c = await pumpScreen(
+      tester,
+      const HomeScreen(),
+      overrides: [profileProvider.overrideWith(_UpgradingProfiles.new)],
+    );
+    expect(
+      find.text('Stored data is still being upgraded. Restart the app to finish; nothing is lost.'),
+      findsOneWidget,
+    );
+    await unmount(tester, c);
+  });
+
+  testWidgets('with the VPN up the ping button says why nothing is pinged', (tester) async {
+    final native = await setUpScreenTest(configs: [testConfig('1')], activeId: '1');
+    native.state = {'value': 'connected'};
+    final c = await pumpScreen(tester, const ConfigsScreen());
+    await tester.tap(find.text('ping'));
+    await settle(tester);
+    expect(find.textContaining('Pings go outside the VPN'), findsOneWidget);
+    expect(native.named('ping'), isEmpty);
+    await unmount(tester, c);
+  });
+
+  testWidgets('the data-usage totals wrap under the heading on a narrow screen', (tester) async {
+    const gib = 1 << 30;
+    await setUpScreenTest(
+      configs: [testConfig('1', subId: 's')],
+      subscriptions: [
+        Subscription(
+          id: 's',
+          name: 'My Sub',
+          url: 'https://sub.example/x',
+          createdAt: DateTime(2026),
+          downloadBytes: 999 * gib,
+          totalBytes: 1000 * gib,
+        ),
+      ],
+      activeId: '1', // the active config's subscription is expanded, with its banner
+    );
+    final c = await pumpScreen(tester, const ConfigsScreen(), locale: const Locale('ru'));
+    final totals = find.text('999.00 ГБ / 1000.00 ГБ');
+    final heading = find.text('израсходовано');
+    // Wide: one line, the totals at the banner's right edge (its padding is 20).
+    expect(tester.getTopLeft(totals).dy, tester.getTopLeft(heading).dy);
+    expect(tester.getTopRight(totals).dx, closeTo(tester.getSize(find.byType(ConfigsScreen)).width - 20, 1));
+    // Narrower (the test font is wider than the real one): the totals go under the heading, nothing overflows.
+    tester.view.physicalSize = const Size(460 * 2.5, 3000);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(tester.getTopLeft(totals).dy, greaterThan(tester.getTopLeft(heading).dy));
+    await unmount(tester, c);
+  });
+
+  testWidgets('on a narrow screen the configs header puts its buttons under the title', (tester) async {
+    await setUpScreenTest(configs: [testConfig('1')], activeId: '1');
+    final c = await pumpScreen(tester, const ConfigsScreen());
+    final title = find.text('CONFIGS');
+    final add = find.bySemanticsLabel('add');
+    // Wide: the buttons sit beside the title.
+    expect(tester.getTopLeft(add).dy, lessThan(tester.getBottomLeft(title).dy));
+    // 320 dp: under the subtitle, which keeps the width of the panel (not squeezed into a column of letters).
+    tester.view.physicalSize = const Size(320 * 2.5, 3000);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopLeft(add).dy,
+      greaterThan(tester.getBottomLeft(find.text('subscriptions · own · imported')).dy),
+    );
+    expect(tester.getSize(find.text('subscriptions · own · imported')).width, greaterThan(200));
+    await unmount(tester, c);
+  });
+
   testWidgets('configs screen lists standalone configs and subscriptions', (tester) async {
     await setUpScreenTest(
       configs: [
@@ -121,12 +197,13 @@ void main() {
       activeId: '1',
     );
     final c = await pumpScreen(tester, const ConfigsScreen());
-    expect(find.text('total [03]'), findsOneWidget);
+    // The header counts configs: a subscription's configs are in the list already, the subscription itself is not one.
+    expect(find.text('2 configs'), findsOneWidget);
     expect(find.text('My Sub'), findsOneWidget);
     // [local] is expanded by default, subscriptions are collapsed; a tap collapses.
     expect(find.text('Server 1'), findsOneWidget);
     expect(find.text('Server 2'), findsNothing);
-    await tester.tap(find.text('[local]'));
+    await tester.tap(find.text('My configs'));
     await settle(tester);
     expect(find.text('Server 1'), findsNothing);
     await unmount(tester, c);
@@ -191,7 +268,7 @@ void main() {
   testWidgets('logs screen shows entries and the empty state', (tester) async {
     await setUpScreenTest();
     final c = await pumpScreen(tester, const LogsScreen());
-    expect(find.text('[ stream empty ]'), findsOneWidget);
+    expect(find.text('Log is empty'), findsOneWidget);
     c.read(logServiceProvider.notifier)
       ..addError('boom happened')
       ..addInfo('all good');
@@ -233,6 +310,25 @@ void main() {
     await unmount(tester, c);
   });
 
+  testWidgets('split tunnel shows why the settings failed instead of default values', (tester) async {
+    final native = await setUpScreenTest();
+    native.apps = [
+      {'packageName': 'a.app', 'appName': 'Alpha'},
+    ];
+    final c = await pumpScreen(
+      tester,
+      const SplitTunnelScreen(),
+      overrides: [profileProvider.overrideWith(_UpgradingProfiles.new)],
+    );
+    expect(
+      find.textContaining('Stored data is still being upgraded. Restart the app to finish; nothing is lost.'),
+      findsOneWidget,
+    );
+    expect(find.text('EXCEPT'), findsNothing);
+    expect(find.text('Alpha'), findsNothing);
+    await unmount(tester, c);
+  });
+
   testWidgets('profiles screen shows the default profile', (tester) async {
     await setUpScreenTest();
     final c = await pumpScreen(tester, const ProfilesScreen());
@@ -240,4 +336,9 @@ void main() {
     expect(find.text('ACTIVE'), findsOneWidget);
     await unmount(tester, c);
   });
+}
+
+class _UpgradingProfiles extends ProfileNotifier {
+  @override
+  Future<ProfileState> build() async => throw ReasonException(const AppMessage(MessageCode.storageMigrationPending));
 }

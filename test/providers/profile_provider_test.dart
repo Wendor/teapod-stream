@@ -21,6 +21,7 @@ import 'package:teapodstream/core/models/profile_bundle.dart';
 import 'package:teapodstream/core/models/vpn_config.dart';
 import 'package:teapodstream/core/services/config_storage_service.dart';
 import 'package:teapodstream/core/models/subscription.dart';
+import 'package:teapodstream/core/services/platform_service.dart';
 import 'package:teapodstream/core/services/profile_storage_service.dart';
 import 'package:teapodstream/core/services/settings_service.dart';
 import 'package:teapodstream/core/models/app_message.dart';
@@ -57,6 +58,7 @@ const _foreign = AppSettings(
   heartbeat: HeartbeatSettings(failureThreshold: 8, target: HeartbeatTarget.custom, customUrl: 'http://attacker/log'),
   geoipUrl: 'https://attacker/geoip.dat',
   geositeUrl: 'https://attacker/geosite.dat',
+  pingWhileConnected: true,
 );
 
 VpnConfig _cfg(String id, {String? name, String? subId, String? address}) => VpnConfig(
@@ -468,6 +470,27 @@ void main() {
     });
   });
 
+  group('secure storage migration', () {
+    test('profiles missing while the migration is unfinished are not replaced by a default', () async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      await SettingsService().markMigrated();
+      c = ProviderContainer(overrides: [platformServiceProvider.overrideWithValue(const _Platform(pending: true))]);
+      addTearDown(c.dispose);
+      await expectLater(c.read(profileProvider.future), throwsA(isA<ReasonException>()));
+      expect(await profiles.loadProfiles(), isEmpty);
+    });
+
+    test('a finished migration and an empty store give the default profile', () async {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+      c = ProviderContainer(overrides: [platformServiceProvider.overrideWithValue(const _Platform(pending: false))]);
+      addTearDown(c.dispose);
+      await c.read(profileProvider.future);
+      expect((await profiles.loadProfiles()).single.id, 'default');
+    });
+  });
+
   group('settingsProvider', () {
     test('save persists and syncs the active profile', () async {
       await boot();
@@ -667,6 +690,16 @@ void main() {
       expect(applied.heartbeat.customUrl, '');
       expect(applied.geoipUrl, GeoPresets.defaultGeoipUrl);
       expect(applied.geositeUrl, GeoPresets.defaultGeositeUrl);
+      expect(applied.pingWhileConnected, isFalse);
+    });
+
+    test('an import keeps a local setting written just before it, not a stale copy', () async {
+      await boot();
+      // Not awaited: the write is still queued when the import starts.
+      final write = n().updateActiveSettings((cur) => cur.copyWith(socksPort: 2222));
+      final id = (await n().importBundle(_bundle()))!;
+      await write;
+      expect(s().profiles.firstWhere((p) => p.id == id).settings.socksPort, 2222);
     });
 
     test('review lists the traffic settings it changes and the new subscription hosts', () async {
@@ -837,4 +870,12 @@ void main() {
 class _FailingSelection extends ConfigNotifier {
   @override
   Future<void> applySelection(ConfigSelection selection) async => throw StateError('storage write failed');
+}
+
+class _Platform extends PlatformService {
+  final bool pending;
+  const _Platform({required this.pending});
+
+  @override
+  Future<bool> secureStorageMigrationPending() async => pending;
 }

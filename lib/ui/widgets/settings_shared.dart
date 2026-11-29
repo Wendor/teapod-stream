@@ -458,37 +458,21 @@ class SetSegSquare extends StatelessWidget {
   }
 }
 
+/// A section heading: a localized title in small caps.
 class SetSectionHeader extends StatelessWidget {
   final TeapodTokens t;
-  final String addr;
   final String label;
-  const SetSectionHeader({super.key, required this.t, required this.addr, required this.label});
+  const SetSectionHeader({super.key, required this.t, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: t.lineSoft)),
       ),
-      child: Row(
-        children: [
-          Text(addr, style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
-          const SizedBox(width: 8),
-          Text('·', style: AppTheme.mono(size: 10, color: t.textMuted)),
-          const SizedBox(width: 8),
-          Text(label.toUpperCase(), style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              '—' * 16,
-              style: AppTheme.mono(size: 10, color: t.textMuted),
-              overflow: TextOverflow.clip,
-              maxLines: 1,
-            ),
-          ),
-        ],
-      ),
+      child: Text(label.toUpperCase(), style: AppTheme.mono(size: 10, color: t.textDim, letterSpacing: 1)),
     );
   }
 }

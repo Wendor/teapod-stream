@@ -1,9 +1,11 @@
+import '../core/models/app_settings.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'auto_switch_provider.dart';
 import 'config_provider.dart';
+import 'quick_connect_reconciler.dart';
 import 'geo_provider.dart';
 import 'native_logs_provider.dart';
 import 'ping_provider.dart';
@@ -33,6 +35,9 @@ class AppLifecycleNotifier extends Notifier<void> {
   @override
   void build() {
     ref.onDispose(() => _updateCheck?.cancel());
+    // Kept listened, not just read: Riverpod pauses an unlistened provider's own listeners. It keeps the saved
+    // quick-connect parameters following what would run from the app's start.
+    ref.listen(quickConnectReconcilerProvider, (_, _) {});
     // Configs that were added (an import, a subscription) are pinged like the stale ones at startup.
     ref.listen<AsyncValue<ConfigState>>(configProvider, (prev, next) {
       final prevIds = prev?.maybeWhen(data: (d) => d.configs.map((c) => c.id).toSet(), orElse: () => null);
@@ -81,7 +86,12 @@ class AppLifecycleNotifier extends Notifier<void> {
 
   /// With `autoConnect` on and a config to run, connects unless the VPN is already up or coming up.
   Future<void> _autoConnect() async {
-    final settings = await ref.read(settingsProvider.future);
+    final AppSettings settings;
+    try {
+      settings = await ref.read(settingsProvider.future);
+    } catch (_) {
+      return; // the settings didn't load (Home shows why): nothing to connect with
+    }
     if (!ref.mounted || !settings.autoConnect) return;
     await ref.read(configProvider.future);
     if (!ref.mounted || ref.read(effectiveConfigProvider) == null) return;

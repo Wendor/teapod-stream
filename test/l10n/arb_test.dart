@@ -24,4 +24,15 @@ void main() {
       expect(_placeholders(ru[k] as String), _placeholders(en[k] as String), reason: k);
     }
   });
+
+  // The language rule (wiki/components/localization.md): a message the same in both languages is a technical term
+  // left untranslated by choice, and is listed here; anything else is a string someone forgot to translate.
+  test('a Russian message differs from the English one unless it is a listed term', () {
+    const sameInBoth = {'certFingerprint', 'importChangeDns', 'importChangeKillSwitch', 'routingKillSwitch'};
+    final same = {
+      for (final k in keys(en))
+        if (ru[k] == en[k]) k,
+    };
+    expect(same, sameInBoth);
+  });
 }

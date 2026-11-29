@@ -57,7 +57,7 @@ class _WhatsNewScreenState extends State<WhatsNewScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            BreadcrumbBar(t: t, parent: 'settings', current: 'changelog'),
+            BreadcrumbBar(t: t, parent: context.l10n.tabSettings, current: context.l10n.whatsNewTitle),
             HeroPanel(t: t, tagline: context.l10n.whatsNewTagline, title: context.l10n.whatsNewTitle),
             Expanded(
               child: FutureBuilder<String>(

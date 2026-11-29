@@ -330,9 +330,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get configsNotInSub => 'not in subscription';
 
   @override
-  String get configsPinned => 'pinned';
-
-  @override
   String get configsPinUnavailable => 'unavailable · tap to unpin';
 
   @override
@@ -367,13 +364,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get routingGeoMissingHint => 'Download the geo databases (geo.data section below)';
+  String get routingGeoMissingHint => 'Download the geo databases (Geo databases section below)';
 
   @override
   String get routingSniffHint => 'Requires sniffing (the \"Sniffing\" switch above)';
 
   @override
-  String get routingTagline => 'ROUTING · SPLIT-TUNNEL';
+  String get routingTagline => 'ROUTING · APPS';
 
   @override
   String get routingSplitTunnel => 'Split tunneling';
@@ -391,7 +388,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routingSniffing => 'Sniffing';
 
   @override
-  String get routingSniffingHint => 'Detect the domain from TLS SNI · needed for domain.suffix and geosite';
+  String get routingSniffingHint => 'Detect the domain from TLS SNI · needed for domain zone and category rules';
 
   @override
   String get routingAddSuffix => 'suffix';
@@ -505,13 +502,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get routingGeositeCustomHint => 'Category (e.g. geolocation-!cn)';
 
   @override
-  String get routingModeAll => 'all traffic';
+  String get routingModeAll => 'through VPN';
 
   @override
-  String get routingModeRules => 'by rules';
+  String get routingModeRules => 'matched direct';
 
   @override
-  String get routingModeMatch => 'match only';
+  String get routingModeMatch => 'matched via VPN';
 
   @override
   String get commonDone => 'DONE';
@@ -530,6 +527,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get geoUnverified => 'This source publishes no checksums — review the files before they are installed';
+
+  @override
+  String get geoChanged => 'The files changed since you trusted this source — review them before they are installed';
+
+  @override
+  String get geoReview => 'REVIEW';
+
+  @override
+  String get geoTrustTitle => 'Trust these geo databases?';
+
+  @override
+  String get geoTrustFirstBody =>
+      'The source publishes no checksums, so the app can\'t verify the files. Install them only if the SHA-256 below is what the source\'s owner publishes elsewhere. Later downloads must be the same files, or the app asks again.';
+
+  @override
+  String get geoTrustChangedBody =>
+      'These files differ from the ones you trusted before. Geo databases decide which traffic bypasses the VPN: install them only if you expected an update.';
+
+  @override
+  String get geoTrustButton => 'Trust and install';
+
+  @override
   String get geoDownload => 'DOWNLOAD';
 
   @override
@@ -543,6 +563,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unitMb => 'MB';
+
+  @override
+  String get unitB => 'B';
+
+  @override
+  String get unitKb => 'KB';
+
+  @override
+  String get unitGb => 'GB';
+
+  @override
+  String get unitTb => 'TB';
 
   @override
   String get commonRetryUpper => 'RETRY';
@@ -599,6 +631,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotification => 'Notification';
+
+  @override
+  String get settingsPingWhileConnected => 'Ping servers while connected';
+
+  @override
+  String get settingsPingWhileConnectedHint => 'Pings go outside the VPN: the network sees every server in your list';
+
+  @override
+  String get configsPingWhileConnectedOff =>
+      'Pings go outside the VPN and would show the network your server list. Disconnect to ping, or allow it in Settings → Ping servers while connected.';
 
   @override
   String get settingsNotificationHint => 'Speed and a disconnect button in the shade';
@@ -850,14 +892,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get networkMuxQuic => 'QUIC (UDP/443) via mux';
 
   @override
-  String get networkMuxQuicHint => 'reject — drop, allow — pass through mux, skip — bypass mux';
+  String get networkMuxQuicHint => 'DROP — discard it; VIA MUX — send it through mux; BYPASS MUX — send it outside mux';
 
   @override
   String get networkProbeType => 'Probe type';
 
   @override
   String get networkProbeTypeHint =>
-      'SOCKS — HTTP request through SOCKS5 into xray; XRAYDELAY — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)';
+      'SOCKS — HTTP request through SOCKS5 into xray; IN CORE — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)';
 
   @override
   String get networkProbeTarget => 'Probe target';
@@ -873,7 +915,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get networkFailActionHint =>
-      'RECONNECT — reconnect to the same server; SWITCHCONFIG — move to the fastest live config';
+      'RECONNECT — reconnect to the same server; SWITCH SERVER — move to the fastest live config';
 
   @override
   String get networkSwitchSource => 'Where to take a config from';
@@ -974,7 +1016,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonEnable => 'Enable';
 
   @override
-  String get splitTagline => 'APPS · SPLIT-TUNNEL';
+  String get splitTagline => 'APPS · SPLIT TUNNELING';
 
   @override
   String splitSelectedOnly(int count) {
@@ -1575,6 +1617,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDefaultName => 'Default';
 
   @override
+  String get storageMigrationPending =>
+      'Stored data is still being upgraded. Restart the app to finish; nothing is lost.';
+
+  @override
   String get geoNoFilesDir => 'Couldn\'t get the files directory';
 
   @override
@@ -1656,4 +1702,344 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsAccentSwatch(String hex) {
     return 'Accent color $hex';
   }
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get addTitle => 'ADD CONFIG';
+
+  @override
+  String get addSubscriptionWord => 'subscription';
+
+  @override
+  String get configsTitle => 'CONFIGS';
+
+  @override
+  String get configsSubtitle => 'subscriptions · own · imported';
+
+  @override
+  String get configsNone => 'no configs';
+
+  @override
+  String get configsPingAll => 'ping';
+
+  @override
+  String get configsLocalGroup => 'My configs';
+
+  @override
+  String get configsPinnedGroup => 'Pinned';
+
+  @override
+  String get configsPinLost => 'GONE';
+
+  @override
+  String get serverPickerTitle => 'CHOOSE A SERVER';
+
+  @override
+  String get shareConfigsSubject => 'Teapod configs';
+
+  @override
+  String get subExpiresToday => 'expires today';
+
+  @override
+  String get subTrialRenew => 'trial — renew the subscription';
+
+  @override
+  String get subRenew => 'RENEW';
+
+  @override
+  String get subDataUsage => 'traffic used';
+
+  @override
+  String get homeCoreLabel => 'core:';
+
+  @override
+  String get homeManagedLabel => 'server-managed:';
+
+  @override
+  String get unitBitPerSec => 'bit/s';
+
+  @override
+  String get unitKbitPerSec => 'Kbit/s';
+
+  @override
+  String get unitMbitPerSec => 'Mbit/s';
+
+  @override
+  String routingRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count rules', one: '$count rule');
+    return '$_temp0';
+  }
+
+  @override
+  String get routingSummary => 'RULES';
+
+  @override
+  String get routingActive => 'ACTIVE';
+
+  @override
+  String get routingModeAllTitle => 'ALL';
+
+  @override
+  String get routingModeBypassTitle => 'EXCEPT';
+
+  @override
+  String get routingModeOnlyTitle => 'ONLY';
+
+  @override
+  String get routingModeAllExample => 'e.g. every site and app → VPN';
+
+  @override
+  String get routingModeBypassExample => 'e.g. with region RU: yandex.ru → direct, youtube.com → VPN';
+
+  @override
+  String get routingModeOnlyExample => 'e.g. with youtube.com listed: youtube.com → VPN, the rest → direct';
+
+  @override
+  String get routingSectionApps => 'Apps';
+
+  @override
+  String get routingSectionMode => 'Mode';
+
+  @override
+  String get routingSectionRules => 'Rules';
+
+  @override
+  String get routingSectionCategories => 'Site categories';
+
+  @override
+  String get routingSectionSites => 'Sites';
+
+  @override
+  String get routingSectionExtras => 'Extras';
+
+  @override
+  String get routingSectionGeoData => 'Geo databases';
+
+  @override
+  String get routingRegionsTitle => 'Regions';
+
+  @override
+  String get routingSuffixesTitle => 'Domain zones';
+
+  @override
+  String get routingCategoriesTitle => 'Categories';
+
+  @override
+  String get routingSitesTitle => 'Sites';
+
+  @override
+  String get routingKillSwitch => 'Kill switch';
+
+  @override
+  String get geoSourceTitle => 'GEO DATABASE SOURCE';
+
+  @override
+  String get geoGeoipUrl => 'GEOIP FILE URL';
+
+  @override
+  String get geoGeositeUrl => 'GEOSITE FILE URL';
+
+  @override
+  String get splitTitle => 'APPS';
+
+  @override
+  String splitCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get dnsSectionMode => 'Mode';
+
+  @override
+  String get dnsSectionPreset => 'Server';
+
+  @override
+  String get dnsSectionCustom => 'Custom server';
+
+  @override
+  String get dnsDirectUpper => 'DIRECT';
+
+  @override
+  String get logsTitle => 'LOGS';
+
+  @override
+  String logsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lines', one: '$count line');
+    return '$_temp0';
+  }
+
+  @override
+  String logsLast(String time) {
+    return 'last $time';
+  }
+
+  @override
+  String get logsLive => 'live';
+
+  @override
+  String get logsPaused => 'paused';
+
+  @override
+  String get logsFilterAll => 'ALL';
+
+  @override
+  String get logsAutoScroll => 'auto-scroll';
+
+  @override
+  String get logsScrollPaused => 'paused — tap to resume';
+
+  @override
+  String get subsTitle => 'SUBSCRIPTIONS';
+
+  @override
+  String get subsSectionRefresh => 'Refresh';
+
+  @override
+  String get subsSectionIdentity => 'Identification';
+
+  @override
+  String get subsHwid => 'Device ID (HWID)';
+
+  @override
+  String get settingsTitle => 'SETTINGS';
+
+  @override
+  String get settingsTitleLocked => 'LOCKED';
+
+  @override
+  String get settingsStateLocked => 'read-only';
+
+  @override
+  String get settingsStateOpen => 'editable';
+
+  @override
+  String get settingsSectionDiagnostics => 'Diagnostics';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsSectionConnection => 'Connection';
+
+  @override
+  String get settingsSectionNetwork => 'Network';
+
+  @override
+  String get settingsSectionSystem => 'System';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsRandomPortShort => 'random';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsChangelog => 'Changes';
+
+  @override
+  String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsLicensesValue => 'open source';
+
+  @override
+  String get settingsSource => 'Source code';
+
+  @override
+  String get updateChannelStable => 'STABLE';
+
+  @override
+  String get updateChannelBeta => 'BETA';
+
+  @override
+  String get networkTitle => 'NETWORK';
+
+  @override
+  String get networkSectionSocks => 'SOCKS proxy';
+
+  @override
+  String get networkSectionTraffic => 'Traffic';
+
+  @override
+  String get networkSectionTun => 'VPN interface';
+
+  @override
+  String get networkSectionDpi => 'DPI evasion';
+
+  @override
+  String get networkSectionMux => 'Multiplexing';
+
+  @override
+  String get networkSectionHeartbeat => 'Connection check';
+
+  @override
+  String get networkUdp => 'UDP traffic';
+
+  @override
+  String get networkIcmp => 'Ping (ICMP)';
+
+  @override
+  String get networkFingerprint => 'TLS fingerprint';
+
+  @override
+  String get networkFingerprintDefault => 'DEFAULT';
+
+  @override
+  String get networkMux => 'Mux';
+
+  @override
+  String get networkProbeInCore => 'IN CORE';
+
+  @override
+  String get networkProbePassive => 'PASSIVE';
+
+  @override
+  String get networkTargetCustom => 'CUSTOM';
+
+  @override
+  String get networkFailReconnect => 'RECONNECT';
+
+  @override
+  String get networkFailSwitch => 'SWITCH SERVER';
+
+  @override
+  String get networkSourceSubscription => 'SUBSCRIPTION';
+
+  @override
+  String get networkSourcePinned => 'PINNED';
+
+  @override
+  String get networkSourceAll => 'ALL';
+
+  @override
+  String get networkMuxQuicReject => 'DROP';
+
+  @override
+  String get networkMuxQuicAllow => 'VIA MUX';
+
+  @override
+  String get networkMuxQuicSkip => 'BYPASS MUX';
+
+  @override
+  String get profilesTitle => 'PROFILES';
+
+  @override
+  String get profilesActiveBadge => 'ACTIVE';
+
+  @override
+  String profilesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count profiles', one: '$count profile');
+    return '$_temp0';
+  }
+
+  @override
+  String get routingAdBlockHint => 'blocks geosite:category-ads-all and geosite:win-spy';
+
+  @override
+  String get unitMs => 'ms';
 }

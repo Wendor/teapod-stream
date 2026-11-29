@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/models/app_settings.dart';
 import '../core/models/vpn_config.dart';
 import '../core/models/pinned_ref.dart';
 import '../core/models/config_selection.dart';
@@ -11,6 +12,7 @@ import '../core/services/subscription_service.dart'
     show subscriptionServiceProvider, SubscriptionFetchResult, HwidDeviceInfo;
 import '../core/services/device_service.dart';
 import '../core/services/log_service.dart';
+import '../core/services/platform_service.dart';
 import 'settings_provider.dart';
 import 'vpn_provider.dart';
 import '../core/models/app_message.dart';
@@ -428,8 +430,18 @@ class ConfigNotifier extends AsyncNotifier<ConfigState> {
   /// before it a VPN started from the tile isn't known yet, and the download would bypass the tunnel.
   /// The settings and the configs may still be loading at startup: it waits for both.
   Future<void> refreshStaleIfDue() async {
-    final settings = await ref.read(settingsProvider.future);
+    final AppSettings settings;
+    try {
+      settings = await ref.read(settingsProvider.future);
+    } catch (_) {
+      return; // the settings didn't load: no auto-refresh setting to follow
+    }
     if (!ref.mounted || !settings.subAutoRefresh) return;
+    // flutter_secure_storage's move of its v9 data stopped midway: the configs read here may come from the old store,
+    // where moved keys read as missing, and a refresh would save that partial list over them. The user's own writes
+    // go on; this unasked one waits for the launch that finishes the move.
+    if (await ref.read(platformServiceProvider).secureStorageMigrationPending()) return;
+    if (!ref.mounted) return;
     await future;
     if (!ref.mounted) return;
     await refreshStaleSubscriptions(intervalHours: settings.subAutoRefreshHours);

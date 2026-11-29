@@ -2,8 +2,9 @@
 
 **Directory:** `lib/ui/` (`screens/`, `widgets/`, `theme/`), shell in `lib/app.dart`.
 
-A "console" look on Material 3: mono + sans fonts, hex section addresses (`0x10 diagnostics`), square switches,
-breadcrumbs. Dark, light or system theme with an accent color.
+A "console" look on Material 3: mono + sans fonts, small-caps section headings (`SetSectionHeader`), square switches,
+breadcrumbs. Every word on screen follows the language rule ([localization](localization.md#language-rule)). Dark,
+light or system theme with an accent color.
 
 Widgets import `package:flutter/material.dart` (and `app.dart` the `flutter_localizations` delegates), which Flutter
 deprecates in favour of the `material_ui` package; each such line carries `// ignore: deprecated_member_use`. Moving to
@@ -36,13 +37,13 @@ share one confirmation dialog in `DeeplinkHandler` (`_showImportDialog`).
 
 | Screen | What's on it |
 |---|---|
-| `HomeScreen` | hero panel: power button (`_PowerCore`), the state in words (connected / connecting / not connected / failed / traffic blocked) with its detail — session time and exit IP, the error and "tap to retry", what the kill switch block means and how to leave it (DISCONNECT); server, ping *to server*, core line (`[core] xray-core ›`, tap → core sheet), speeds, the chart with the session totals and the download peak in Mbit/s; server picker sheet; warning for managed configs |
+| `HomeScreen` | hero panel: power button (`_PowerCore`), the state in words (connected / connecting / not connected / failed / traffic blocked) with its detail — the server ping, exit country and IP (the session time is on the chart), the error and "tap to retry", what the kill switch block means and how to leave it (DISCONNECT); server, ping *to server*, core line (`core: xray-core ›`, tap → core sheet), speeds, the chart with the session totals and the download peak in Mbit/s; server picker sheet; warning for managed configs |
 | `ConfigsScreen` | groups: pinned → local → subscriptions (collapsible, drag to reorder in sort mode); flat mode and sort-by-ping (`configsViewProvider`); auto-select per subscription; context menus (pin, core, copy/QR, edit, rename, refresh, delete); export of all connections as a compact `teapod://import/connections` link |
 | `AddConfigScreen` | one input for links, subscription URLs (`http(s)://`), WireGuard `.conf` text, `vpn://` keys and `teapod://import/connections`; QR scan |
-| `RoutingScreen` | direction (global / bypass / only selected), kill switch, split tunneling entry, sniffing, geo data (source, download), domain zones, sites, geosite/geoip codes, Russian services, ad block |
-| `SplitTunnelScreen` | app list with lazy icons, mode, tethering through VPN (`allExcept` only), cleans uninstalled packages |
-| `SettingsScreen` | `0x10` diagnostics (logs) · `0x20` appearance (theme, language, font size, accent) · `0x30` connection (auto-connect, boot, notification, automation, subscriptions) · `0x40` network (network screen, DNS screen, core order) · `0x50` system (profiles, battery optimization → the system prompt, update channel) · `0x60` about (version, changelog → `WhatsNewScreen`, licenses, source). An available update is shown first |
-| `NetworkSettingsScreen` | local proxy, proxy-only, UDP/ICMP/QUIC, IPv6, MTU, TLS fingerprint, fragment, noise, Mux, heartbeat, observatory interval |
+| `RoutingScreen` | mode — ALL (everything through VPN) / EXCEPT (matched go direct) / ONLY (only matched through VPN) — with an example line for the chosen one, kill switch, split tunneling entry, sniffing, geo data (source, download), domain zones, sites, categories (geosite) and regions (geoip), Russian services, ad block; a rule group shows a human title with its term (`geoip`, `domain.suffix`) under it |
+| `SplitTunnelScreen` | app list with lazy icons, mode, tethering through VPN (`allExcept` only), cleans uninstalled packages; until the settings load it shows only their progress or error, never defaults |
+| `SettingsScreen` | diagnostics (logs) · appearance (theme, language, font size, accent) · connection (auto-connect, boot, notification, automation, ping while connected, subscriptions) · network (network screen, DNS screen, core order) · system (profiles, battery optimization → the system prompt, update channel) · about (version, changes → `WhatsNewScreen`, licenses, source code). An available update is shown first |
+| `NetworkSettingsScreen` | local proxy, proxy-only, UDP/ICMP/QUIC, IPv6, MTU, TLS fingerprint, DPI evasion (fragment, noise), Mux, connection check (heartbeat), observatory interval; enum choices show localized names (`_probeLabel`, `_failActionLabel`, … in `pickers.dart`) |
 | `DnsSettingsScreen` | DNS mode, server presets and custom server, query strategy |
 | `SubscriptionSettingsScreen` | HWID, auto-refresh and interval, User-Agent |
 | `ProfilesScreen` | profile cards: switch, rename, read-only, export link/QR, import, refresh from URL, delete |
@@ -80,11 +81,14 @@ anyway ([profiles](profiles.md)).
 `lib/ui/theme/`: `AppTheme.build(brightness, accent)` with the `TeapodTokens` extension (`bg`, `bgElev`, `bgSunken`,
 `accent`, `accentSoft`, `text`, `textDim`, `textMuted`, `line`, `lineSoft`, `danger`, `warning`); `AppTheme.mono` / `sans`
 text helpers (minimum 11 px). Text tokens meet WCAG AA (4.5:1), tested for every preset accent: `textMuted`, the
-accent, `danger` and `warning` on every background of their theme; `text`, `textDim` and the accent on the selection
+accent (dark theme only, below), `danger` and `warning` on every background of their theme; `text`, `textDim` and the accent on the selection
 highlight (`accentSoft` laid over a background); `danger` on its banner tint (`dangerSoftAlpha`); `text`, `textDim`,
 the accent, `danger` and `warning` on their own tab tint (`tintAlpha`, the logs level filter). The dark palette is
-chosen so; `TeapodTokens.light` darkens the accent and `warning` (hue kept) until they reach 4.5:1 on
-`bgSunkenLight`, the darkest light background, and on the highlight over it, and uses `AppColors.dangerLight`.
+chosen so; `TeapodTokens.light` darkens `warning` (hue kept) until it reaches 4.5:1 on `bgSunkenLight`, the darkest
+light background, and on its tint over it, and uses `AppColors.dangerLight`. The light theme's accent is the one
+exception, by the owner's choice: it is only darkened to lightness 0.40–0.48 (hue and saturation kept, a near-gray
+one to 0.38), so the brand orange stays bright on white, below AA; the light-theme screen contrast tests run with a
+dark accent to check everything else.
 `textMuted` is below AA on a highlight or a tint: a highlighted row draws its secondary text in `textDim`, and nothing
 inside a highlighted row is highlighted again. No fixed palette colour (`AppColors.accent*`) is used for text. Text follows the system font size: the app's `textScaler` is the system one (Android's font size and accessibility
 scaling) times the app's font setting (`fontScale`: 1.0 or 1.2), capped at 2.0 (`appTextScaler`,
@@ -98,11 +102,15 @@ still wider than its line (never scaling its 48 dp targets); a line of short met
 
 - Every visible string through `context.l10n` ([localization](localization.md)).
 - Widgets read providers and call notifier methods; no business logic in widgets (picking a config:
-  `VpnNotifier.selectConfig`, [vpn_provider](vpn_provider.md)).
+  `VpnSwitcher.selectConfig`, [vpn_provider](vpn_provider.md)).
 - A large screen is a folder `screens/<name>/`: the screen and its state in `<name>_screen.dart`, its sections as
-  private widgets in `part` files next to it (`screens/configs/`: `header`, `groups`, `config_row`, `pinned`,
-  `tiles`; `screens/routing/`: `controls`, `picker`, `geo`; `screens/settings/`:
-  `header`, `rows`, `core_order`, `appearance`, `update`; `screens/home/`: `header`, `power`, `ticks`, `metrics`).
+  private widgets in `part` files next to it — or, for a section that uses the screen's state (controllers, write
+  helpers), as a private extension on that state returning the section's rows.
+  `screens/configs/`: `header`, `groups`, `config_row`, `pinned`, `tiles`; `screens/routing/`: `controls`, `picker`,
+  `rule_pickers`, `geo`; `screens/network/` (`network_settings_screen.dart`): `connection` (SOCKS, traffic, TUN),
+  `tuning` (fragment, noise, Mux), `heartbeat`, `pickers`; `screens/profiles/`: `card`, `actions`, `dialogs`;
+  `screens/settings/`: `header`, `rows`, `core_order`, `appearance`, `update`; `screens/home/`: `header`, `power`,
+  `ticks`, `metrics`.
 - Every tap target is at least 48 dp on each side and an icon-only one has a label: `TapTarget`
   (`widgets/tap_target.dart`) puts a transparent 48 dp area around a smaller visual, dims it while pressed and
   carries the TalkBack label; a row that toggles as a whole is one target announced as a switch (`SetToggleRow`; its

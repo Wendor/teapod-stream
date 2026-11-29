@@ -662,12 +662,6 @@ abstract class AppLocalizations {
   /// **'not in subscription'**
   String get configsNotInSub;
 
-  /// No description provided for @configsPinned.
-  ///
-  /// In en, this message translates to:
-  /// **'pinned'**
-  String get configsPinned;
-
   /// No description provided for @configsPinUnavailable.
   ///
   /// In en, this message translates to:
@@ -719,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @routingGeoMissingHint.
   ///
   /// In en, this message translates to:
-  /// **'Download the geo databases (geo.data section below)'**
+  /// **'Download the geo databases (Geo databases section below)'**
   String get routingGeoMissingHint;
 
   /// No description provided for @routingSniffHint.
@@ -731,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @routingTagline.
   ///
   /// In en, this message translates to:
-  /// **'ROUTING · SPLIT-TUNNEL'**
+  /// **'ROUTING · APPS'**
   String get routingTagline;
 
   /// No description provided for @routingSplitTunnel.
@@ -767,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @routingSniffingHint.
   ///
   /// In en, this message translates to:
-  /// **'Detect the domain from TLS SNI · needed for domain.suffix and geosite'**
+  /// **'Detect the domain from TLS SNI · needed for domain zone and category rules'**
   String get routingSniffingHint;
 
   /// No description provided for @routingAddSuffix.
@@ -995,19 +989,19 @@ abstract class AppLocalizations {
   /// No description provided for @routingModeAll.
   ///
   /// In en, this message translates to:
-  /// **'all traffic'**
+  /// **'through VPN'**
   String get routingModeAll;
 
   /// No description provided for @routingModeRules.
   ///
   /// In en, this message translates to:
-  /// **'by rules'**
+  /// **'matched direct'**
   String get routingModeRules;
 
   /// No description provided for @routingModeMatch.
   ///
   /// In en, this message translates to:
-  /// **'match only'**
+  /// **'matched via VPN'**
   String get routingModeMatch;
 
   /// No description provided for @commonDone.
@@ -1033,6 +1027,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{file} doesn\'t match the checksum published next to it; the old geo databases are kept'**
   String geoChecksumMismatch(String file);
+
+  /// No description provided for @geoUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'This source publishes no checksums — review the files before they are installed'**
+  String get geoUnverified;
+
+  /// No description provided for @geoChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The files changed since you trusted this source — review them before they are installed'**
+  String get geoChanged;
+
+  /// No description provided for @geoReview.
+  ///
+  /// In en, this message translates to:
+  /// **'REVIEW'**
+  String get geoReview;
+
+  /// No description provided for @geoTrustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust these geo databases?'**
+  String get geoTrustTitle;
+
+  /// No description provided for @geoTrustFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The source publishes no checksums, so the app can\'t verify the files. Install them only if the SHA-256 below is what the source\'s owner publishes elsewhere. Later downloads must be the same files, or the app asks again.'**
+  String get geoTrustFirstBody;
+
+  /// No description provided for @geoTrustChangedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These files differ from the ones you trusted before. Geo databases decide which traffic bypasses the VPN: install them only if you expected an update.'**
+  String get geoTrustChangedBody;
+
+  /// No description provided for @geoTrustButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust and install'**
+  String get geoTrustButton;
 
   /// No description provided for @geoDownload.
   ///
@@ -1063,6 +1099,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MB'**
   String get unitMb;
+
+  /// No description provided for @unitB.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get unitB;
+
+  /// No description provided for @unitKb.
+  ///
+  /// In en, this message translates to:
+  /// **'KB'**
+  String get unitKb;
+
+  /// No description provided for @unitGb.
+  ///
+  /// In en, this message translates to:
+  /// **'GB'**
+  String get unitGb;
+
+  /// No description provided for @unitTb.
+  ///
+  /// In en, this message translates to:
+  /// **'TB'**
+  String get unitTb;
 
   /// No description provided for @commonRetryUpper.
   ///
@@ -1165,6 +1225,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notification'**
   String get settingsNotification;
+
+  /// No description provided for @settingsPingWhileConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping servers while connected'**
+  String get settingsPingWhileConnected;
+
+  /// No description provided for @settingsPingWhileConnectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pings go outside the VPN: the network sees every server in your list'**
+  String get settingsPingWhileConnectedHint;
+
+  /// No description provided for @configsPingWhileConnectedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Pings go outside the VPN and would show the network your server list. Disconnect to ping, or allow it in Settings → Ping servers while connected.'**
+  String get configsPingWhileConnectedOff;
 
   /// No description provided for @settingsNotificationHint.
   ///
@@ -1637,7 +1715,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkMuxQuicHint.
   ///
   /// In en, this message translates to:
-  /// **'reject — drop, allow — pass through mux, skip — bypass mux'**
+  /// **'DROP — discard it; VIA MUX — send it through mux; BYPASS MUX — send it outside mux'**
   String get networkMuxQuicHint;
 
   /// No description provided for @networkProbeType.
@@ -1649,7 +1727,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkProbeTypeHint.
   ///
   /// In en, this message translates to:
-  /// **'SOCKS — HTTP request through SOCKS5 into xray; XRAYDELAY — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)'**
+  /// **'SOCKS — HTTP request through SOCKS5 into xray; IN CORE — measured inside the core, gives latency directly; PASSIVE — no active probes, only tun2socks metrics (saves battery, a drop is noticed only with real traffic)'**
   String get networkProbeTypeHint;
 
   /// No description provided for @networkProbeTarget.
@@ -1679,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @networkFailActionHint.
   ///
   /// In en, this message translates to:
-  /// **'RECONNECT — reconnect to the same server; SWITCHCONFIG — move to the fastest live config'**
+  /// **'RECONNECT — reconnect to the same server; SWITCH SERVER — move to the fastest live config'**
   String get networkFailActionHint;
 
   /// No description provided for @networkSwitchSource.
@@ -1865,7 +1943,7 @@ abstract class AppLocalizations {
   /// No description provided for @splitTagline.
   ///
   /// In en, this message translates to:
-  /// **'APPS · SPLIT-TUNNEL'**
+  /// **'APPS · SPLIT TUNNELING'**
   String get splitTagline;
 
   /// No description provided for @splitSelectedOnly.
@@ -2840,6 +2918,12 @@ abstract class AppLocalizations {
   /// **'Default'**
   String get profileDefaultName;
 
+  /// No description provided for @storageMigrationPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored data is still being upgraded. Restart the app to finish; nothing is lost.'**
+  String get storageMigrationPending;
+
   /// No description provided for @geoNoFilesDir.
   ///
   /// In en, this message translates to:
@@ -2989,6 +3073,660 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accent color {hex}'**
   String settingsAccentSwatch(String hex);
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @addTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD CONFIG'**
+  String get addTitle;
+
+  /// No description provided for @addSubscriptionWord.
+  ///
+  /// In en, this message translates to:
+  /// **'subscription'**
+  String get addSubscriptionWord;
+
+  /// No description provided for @configsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIGS'**
+  String get configsTitle;
+
+  /// No description provided for @configsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'subscriptions · own · imported'**
+  String get configsSubtitle;
+
+  /// No description provided for @configsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'no configs'**
+  String get configsNone;
+
+  /// No description provided for @configsPingAll.
+  ///
+  /// In en, this message translates to:
+  /// **'ping'**
+  String get configsPingAll;
+
+  /// No description provided for @configsLocalGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'My configs'**
+  String get configsLocalGroup;
+
+  /// No description provided for @configsPinnedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get configsPinnedGroup;
+
+  /// No description provided for @configsPinLost.
+  ///
+  /// In en, this message translates to:
+  /// **'GONE'**
+  String get configsPinLost;
+
+  /// No description provided for @serverPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CHOOSE A SERVER'**
+  String get serverPickerTitle;
+
+  /// No description provided for @shareConfigsSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Teapod configs'**
+  String get shareConfigsSubject;
+
+  /// No description provided for @subExpiresToday.
+  ///
+  /// In en, this message translates to:
+  /// **'expires today'**
+  String get subExpiresToday;
+
+  /// No description provided for @subTrialRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'trial — renew the subscription'**
+  String get subTrialRenew;
+
+  /// No description provided for @subRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'RENEW'**
+  String get subRenew;
+
+  /// No description provided for @subDataUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'traffic used'**
+  String get subDataUsage;
+
+  /// No description provided for @homeCoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'core:'**
+  String get homeCoreLabel;
+
+  /// No description provided for @homeManagedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'server-managed:'**
+  String get homeManagedLabel;
+
+  /// No description provided for @unitBitPerSec.
+  ///
+  /// In en, this message translates to:
+  /// **'bit/s'**
+  String get unitBitPerSec;
+
+  /// No description provided for @unitKbitPerSec.
+  ///
+  /// In en, this message translates to:
+  /// **'Kbit/s'**
+  String get unitKbitPerSec;
+
+  /// No description provided for @unitMbitPerSec.
+  ///
+  /// In en, this message translates to:
+  /// **'Mbit/s'**
+  String get unitMbitPerSec;
+
+  /// No description provided for @routingRuleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} rule} other{{count} rules}}'**
+  String routingRuleCount(int count);
+
+  /// No description provided for @routingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'RULES'**
+  String get routingSummary;
+
+  /// No description provided for @routingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get routingActive;
+
+  /// No description provided for @routingModeAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL'**
+  String get routingModeAllTitle;
+
+  /// No description provided for @routingModeBypassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'EXCEPT'**
+  String get routingModeBypassTitle;
+
+  /// No description provided for @routingModeOnlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ONLY'**
+  String get routingModeOnlyTitle;
+
+  /// No description provided for @routingModeAllExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. every site and app → VPN'**
+  String get routingModeAllExample;
+
+  /// No description provided for @routingModeBypassExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. with region RU: yandex.ru → direct, youtube.com → VPN'**
+  String get routingModeBypassExample;
+
+  /// No description provided for @routingModeOnlyExample.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. with youtube.com listed: youtube.com → VPN, the rest → direct'**
+  String get routingModeOnlyExample;
+
+  /// No description provided for @routingSectionApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get routingSectionApps;
+
+  /// No description provided for @routingSectionMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get routingSectionMode;
+
+  /// No description provided for @routingSectionRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get routingSectionRules;
+
+  /// No description provided for @routingSectionCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Site categories'**
+  String get routingSectionCategories;
+
+  /// No description provided for @routingSectionSites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get routingSectionSites;
+
+  /// No description provided for @routingSectionExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get routingSectionExtras;
+
+  /// No description provided for @routingSectionGeoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Geo databases'**
+  String get routingSectionGeoData;
+
+  /// No description provided for @routingRegionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Regions'**
+  String get routingRegionsTitle;
+
+  /// No description provided for @routingSuffixesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain zones'**
+  String get routingSuffixesTitle;
+
+  /// No description provided for @routingCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get routingCategoriesTitle;
+
+  /// No description provided for @routingSitesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sites'**
+  String get routingSitesTitle;
+
+  /// No description provided for @routingKillSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Kill switch'**
+  String get routingKillSwitch;
+
+  /// No description provided for @geoSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GEO DATABASE SOURCE'**
+  String get geoSourceTitle;
+
+  /// No description provided for @geoGeoipUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'GEOIP FILE URL'**
+  String get geoGeoipUrl;
+
+  /// No description provided for @geoGeositeUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'GEOSITE FILE URL'**
+  String get geoGeositeUrl;
+
+  /// No description provided for @splitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'APPS'**
+  String get splitTitle;
+
+  /// No description provided for @splitCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String splitCount(int count);
+
+  /// No description provided for @dnsSectionMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get dnsSectionMode;
+
+  /// No description provided for @dnsSectionPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get dnsSectionPreset;
+
+  /// No description provided for @dnsSectionCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom server'**
+  String get dnsSectionCustom;
+
+  /// No description provided for @dnsDirectUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'DIRECT'**
+  String get dnsDirectUpper;
+
+  /// No description provided for @logsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LOGS'**
+  String get logsTitle;
+
+  /// No description provided for @logsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} line} other{{count} lines}}'**
+  String logsCount(int count);
+
+  /// No description provided for @logsLast.
+  ///
+  /// In en, this message translates to:
+  /// **'last {time}'**
+  String logsLast(String time);
+
+  /// No description provided for @logsLive.
+  ///
+  /// In en, this message translates to:
+  /// **'live'**
+  String get logsLive;
+
+  /// No description provided for @logsPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get logsPaused;
+
+  /// No description provided for @logsFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL'**
+  String get logsFilterAll;
+
+  /// No description provided for @logsAutoScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'auto-scroll'**
+  String get logsAutoScroll;
+
+  /// No description provided for @logsScrollPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'paused — tap to resume'**
+  String get logsScrollPaused;
+
+  /// No description provided for @subsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTIONS'**
+  String get subsTitle;
+
+  /// No description provided for @subsSectionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get subsSectionRefresh;
+
+  /// No description provided for @subsSectionIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identification'**
+  String get subsSectionIdentity;
+
+  /// No description provided for @subsHwid.
+  ///
+  /// In en, this message translates to:
+  /// **'Device ID (HWID)'**
+  String get subsHwid;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SETTINGS'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsTitleLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCKED'**
+  String get settingsTitleLocked;
+
+  /// No description provided for @settingsStateLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'read-only'**
+  String get settingsStateLocked;
+
+  /// No description provided for @settingsStateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'editable'**
+  String get settingsStateOpen;
+
+  /// No description provided for @settingsSectionDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get settingsSectionDiagnostics;
+
+  /// No description provided for @settingsSectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// No description provided for @settingsSectionConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get settingsSectionConnection;
+
+  /// No description provided for @settingsSectionNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get settingsSectionNetwork;
+
+  /// No description provided for @settingsSectionSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsSectionSystem;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsRandomPortShort.
+  ///
+  /// In en, this message translates to:
+  /// **'random'**
+  String get settingsRandomPortShort;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsChangelog.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get settingsChangelog;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsLicensesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'open source'**
+  String get settingsLicensesValue;
+
+  /// No description provided for @settingsSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get settingsSource;
+
+  /// No description provided for @updateChannelStable.
+  ///
+  /// In en, this message translates to:
+  /// **'STABLE'**
+  String get updateChannelStable;
+
+  /// No description provided for @updateChannelBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'BETA'**
+  String get updateChannelBeta;
+
+  /// No description provided for @networkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'NETWORK'**
+  String get networkTitle;
+
+  /// No description provided for @networkSectionSocks.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCKS proxy'**
+  String get networkSectionSocks;
+
+  /// No description provided for @networkSectionTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic'**
+  String get networkSectionTraffic;
+
+  /// No description provided for @networkSectionTun.
+  ///
+  /// In en, this message translates to:
+  /// **'VPN interface'**
+  String get networkSectionTun;
+
+  /// No description provided for @networkSectionDpi.
+  ///
+  /// In en, this message translates to:
+  /// **'DPI evasion'**
+  String get networkSectionDpi;
+
+  /// No description provided for @networkSectionMux.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiplexing'**
+  String get networkSectionMux;
+
+  /// No description provided for @networkSectionHeartbeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection check'**
+  String get networkSectionHeartbeat;
+
+  /// No description provided for @networkUdp.
+  ///
+  /// In en, this message translates to:
+  /// **'UDP traffic'**
+  String get networkUdp;
+
+  /// No description provided for @networkIcmp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping (ICMP)'**
+  String get networkIcmp;
+
+  /// No description provided for @networkFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS fingerprint'**
+  String get networkFingerprint;
+
+  /// No description provided for @networkFingerprintDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'DEFAULT'**
+  String get networkFingerprintDefault;
+
+  /// No description provided for @networkMux.
+  ///
+  /// In en, this message translates to:
+  /// **'Mux'**
+  String get networkMux;
+
+  /// No description provided for @networkProbeInCore.
+  ///
+  /// In en, this message translates to:
+  /// **'IN CORE'**
+  String get networkProbeInCore;
+
+  /// No description provided for @networkProbePassive.
+  ///
+  /// In en, this message translates to:
+  /// **'PASSIVE'**
+  String get networkProbePassive;
+
+  /// No description provided for @networkTargetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'CUSTOM'**
+  String get networkTargetCustom;
+
+  /// No description provided for @networkFailReconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'RECONNECT'**
+  String get networkFailReconnect;
+
+  /// No description provided for @networkFailSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'SWITCH SERVER'**
+  String get networkFailSwitch;
+
+  /// No description provided for @networkSourceSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION'**
+  String get networkSourceSubscription;
+
+  /// No description provided for @networkSourcePinned.
+  ///
+  /// In en, this message translates to:
+  /// **'PINNED'**
+  String get networkSourcePinned;
+
+  /// No description provided for @networkSourceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL'**
+  String get networkSourceAll;
+
+  /// No description provided for @networkMuxQuicReject.
+  ///
+  /// In en, this message translates to:
+  /// **'DROP'**
+  String get networkMuxQuicReject;
+
+  /// No description provided for @networkMuxQuicAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'VIA MUX'**
+  String get networkMuxQuicAllow;
+
+  /// No description provided for @networkMuxQuicSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'BYPASS MUX'**
+  String get networkMuxQuicSkip;
+
+  /// No description provided for @profilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PROFILES'**
+  String get profilesTitle;
+
+  /// No description provided for @profilesActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get profilesActiveBadge;
+
+  /// No description provided for @profilesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} profile} other{{count} profiles}}'**
+  String profilesCount(int count);
+
+  /// No description provided for @routingAdBlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'blocks geosite:category-ads-all and geosite:win-spy'**
+  String get routingAdBlockHint;
+
+  /// No description provided for @unitMs.
+  ///
+  /// In en, this message translates to:
+  /// **'ms'**
+  String get unitMs;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

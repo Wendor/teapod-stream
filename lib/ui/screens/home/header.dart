@@ -29,7 +29,7 @@ class _HeaderStrip extends StatelessWidget {
             label: context.l10n.homeLogs,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute<void>(builder: (_) => const LogsScreen(breadcrumbParent: 'home')),
+              MaterialPageRoute<void>(builder: (_) => LogsScreen(breadcrumbParent: context.l10n.tabHome)),
             ),
             child: Container(
               width: 28,
@@ -51,7 +51,9 @@ class _HeroPanel extends StatelessWidget {
   final TeapodTokens t;
   final VpnStatus vpnState;
   final String protoLabel;
-  final Duration connectedFor;
+
+  /// The active config's ping, shown before the exit country and IP while connected.
+  final int? pingMs;
   final bool canToggle;
   final String disabledLabel;
   final VoidCallback onToggle;
@@ -62,7 +64,7 @@ class _HeroPanel extends StatelessWidget {
     required this.t,
     required this.vpnState,
     required this.protoLabel,
-    required this.connectedFor,
+    required this.pingMs,
     required this.canToggle,
     required this.disabledLabel,
     required this.onToggle,
@@ -103,7 +105,7 @@ class _HeroPanel extends StatelessWidget {
                   onTap: canToggle ? onToggle : onDisabledTap,
                 ),
                 const SizedBox(height: 16),
-                _StateInfo(t: t, vpnState: vpnState, connectedFor: connectedFor),
+                _StateInfo(t: t, vpnState: vpnState, pingMs: pingMs),
                 ?coreLine,
               ],
             ),
@@ -119,9 +121,9 @@ class _HeroPanel extends StatelessWidget {
 class _StateInfo extends ConsumerWidget {
   final TeapodTokens t;
   final VpnStatus vpnState;
-  final Duration connectedFor;
+  final int? pingMs;
 
-  const _StateInfo({required this.t, required this.vpnState, required this.connectedFor});
+  const _StateInfo({required this.t, required this.vpnState, this.pingMs});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -161,7 +163,8 @@ class _StateInfo extends ConsumerWidget {
         AsyncData() || AsyncError() => l.homeIpUnknown,
         _ => '— · —',
       };
-      detail = '${VpnStats.formatDuration(connectedFor)} · $ipText';
+      // The session time is on the traffic chart below; here the ping, if measured.
+      detail = pingMs != null ? '$pingMs ${l.unitMs} · $ipText' : ipText;
     } else if (isConnecting) {
       detail = l.homeConnecting;
     } else if (isDisconnecting) {

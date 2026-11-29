@@ -10,9 +10,12 @@ A cache saved by a PR run is visible only to later runs of that PR; one saved on
 
 Every third-party action is pinned by commit SHA, its release tag in a comment
 (`uses: actions/checkout@<sha> # v7.0.1`): a moved tag of an action the workflows name can't change what runs
-with the release secrets. Actions those call by tag inside are not pinned (`subosito/flutter-action` with
-`cache: true` runs `actions/cache@v5`). A newer release is reported by the monthly update check and bumped by hand
-(new SHA and comment).
+with the release secrets. An action nested inside another one by tag counts too — the runner downloads a composite's
+nested actions even when their steps are skipped — so Flutter is installed without a third-party action: the local
+`.github/actions/flutter` downloads the stable SDK archive of `FLUTTER_VERSION` from Google's release storage, checks
+it against the SHA-256 `releases_linux.json` lists, and caches the SDK (`runner.tool_cache`) and `~/.pub-cache` with
+`actions/cache` pinned by SHA. A newer release is reported by the monthly
+update check (it reads every `uses:` under `.github/`) and bumped by hand (new SHA and comment).
 
 ## `ci.yml` — checks
 
@@ -61,6 +64,19 @@ it opens the issue `[ai] deps: monthly update check` (labels `ai`, `dependencies
 table of versions, or rewrites the body of the one already open. The maintainer hands it to an agent; closing the
 issue lets the next run open a new one. The script runs locally the same way (needs `gh`, `go`, `flutter`, and
 `core/build.sh prepare` first).
+
+## `vulns.yml` — vulnerability check
+
+Monthly (the 1st, after the update check), on demand, and on a pull request that changes the workflow. A finding
+fails the job; it is triaged in an issue (update, or why it doesn't apply).
+
+| Job | Steps |
+|---|---|
+| `go` | `core/build.sh prepare`, then `govulncheck` in `core/` as the AAR is built — `GOOS=android`, cgo through the runner's NDK, the `TAGS` of `core/build.sh`, arm64 and amd64: vulnerabilities of the Go modules (sing-box, tun2socks and the rest) that the shipped code can reach. govulncheck finds advisories by module path, and the `replace` gives xray-core the path `./.xray-core`, so the pinned upstream xray-core version is checked by OSV-Scanner (every advisory of the module; a finding is weighed against `patches/xray-core`) |
+| `app` | `flutter build apk --debug --config-only`, a Gradle lockfile written for the run (an init script locks `releaseRuntimeClasspath`, what ships in the APK; lint, plugin and test classpaths never reach a device), then OSV-Scanner on `pubspec.lock` and `android/app/gradle.lockfile` |
+
+Both tools run with `go run module@version` (versions in the workflow's `env`): the Go checksum database fixes what
+runs, as a SHA does for an action. The OSV-Scanner action is not used: it pulls its Docker image by tag.
 
 ## `release.yml` — release
 

@@ -60,6 +60,11 @@ void main() {
     ).resolve(_cfg());
     expect(r.backend!.kind, CoreKind.singBox);
     expect([for (final v in r.verdicts) v.reason], [CoreResolver.disabledReason, CoreResolver.unavailableReason, null]);
+    // The log line names the skipped cores with their reasons, a disabled one aside.
+    expect(
+      r.summary,
+      '${CoreKind.singBox.displayName} — skipped: ${CoreKind.xrayGo.displayName}: ${CoreResolver.unavailableReason}',
+    );
   });
 
   test('a blocking setting skips the core, warnings do not', () {
@@ -96,6 +101,7 @@ void main() {
     final pinned = _resolver().resolve(_cfg(core: CoreKind.singBox));
     expect(pinned.backend!.kind, CoreKind.singBox);
     expect(pinned.pinned, isTrue);
+    expect(pinned.summary, '${CoreKind.singBox.displayName} (pinned)');
     expect(pinned.verdicts.map((v) => v.kind), [CoreKind.singBox, CoreKind.xrayGo, CoreKind.xrayRust]);
 
     final fallback = _resolver(disabled: {CoreKind.singBox}).resolve(_cfg(core: CoreKind.singBox));

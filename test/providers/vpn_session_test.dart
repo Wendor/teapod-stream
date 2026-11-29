@@ -283,4 +283,41 @@ void main() {
       test(name, () => expect(session.view, (state: state, error: message)));
     }
   });
+
+  group('nativeIdle', () {
+    final off = _n(VpnState.disconnected);
+    // (case, session, idle)
+    final cases = <(String, VpnSession, bool)>[
+      ('native never reported: a tile or boot tunnel may run', const VpnSession(), false),
+      ('native reported off', VpnSession(native: off), true),
+      ('native reported an error', VpnSession(native: _n(VpnState.error)), true),
+      ('native connected', VpnSession(native: _n(VpnState.connected)), false),
+      ('the kill switch holds traffic', VpnSession(native: _n(VpnState.blocked)), false),
+      ('native is connecting', VpnSession(native: _n(VpnState.connecting)), false),
+      ('a connect is pending', VpnSession(native: off, pending: _connect), false),
+      ('a disconnect is pending', VpnSession(native: off, pending: _disconnect), false),
+      ('a stop Flutter asked for runs', VpnSession(native: off, failure: _timeout), false),
+      ('a refusal over an idle service', VpnSession(native: off, failure: _refusal), true),
+      ('a forced off: native did not confirm', VpnSession(native: off, pending: _disconnect).forcedOff(), false),
+      (
+        'native reports off after a forced off',
+        VpnSession(native: _n(VpnState.connected), pending: _disconnect).forcedOff().onNative(off),
+        true,
+      ),
+      (
+        'a non-off report after a forced off',
+        VpnSession(native: off, pending: _disconnect).forcedOff().onNative(_n(VpnState.connected)),
+        false,
+      ),
+    ];
+    for (final (name, session, idle) in cases) {
+      test(name, () => expect(session.nativeIdle, idle));
+    }
+
+    test('a forced off shows disconnected and keeps the failure', () {
+      const reason = SessionFailure(AppMessage.text('no core'), 1, stopping: true);
+      final s = VpnSession(native: _n(VpnState.connected), pending: _disconnect, failure: reason).forcedOff();
+      expect((s.reported, s.pending, s.failure), (null, null, reason));
+    });
+  });
 }

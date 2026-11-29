@@ -10,8 +10,8 @@ import 'package:teapodstream/ui/screens/configs/configs_screen.dart';
 import 'package:teapodstream/ui/screens/dns_settings_screen.dart';
 import 'package:teapodstream/ui/screens/home/home_screen.dart';
 import 'package:teapodstream/ui/screens/logs_screen.dart';
-import 'package:teapodstream/ui/screens/network_settings_screen.dart';
-import 'package:teapodstream/ui/screens/profiles_screen.dart';
+import 'package:teapodstream/ui/screens/network/network_settings_screen.dart';
+import 'package:teapodstream/ui/screens/profiles/profiles_screen.dart';
 import 'package:teapodstream/ui/screens/routing/routing_screen.dart';
 import 'package:teapodstream/ui/screens/settings/settings_screen.dart';
 import 'package:teapodstream/ui/screens/split_tunnel_screen.dart';
@@ -77,7 +77,14 @@ void main() {
           ],
           activeId: '1',
         );
-        final c = await pumpScreen(tester, e.value(), brightness: brightness);
+        // The light theme's accent is brighter than AA on purpose (the brand orange stays orange): an accent as dark
+        // as the text there, so the check covers everything else.
+        final c = await pumpScreen(
+          tester,
+          e.value(),
+          brightness: brightness,
+          accent: brightness == Brightness.light ? AppColors.textLight : AppColors.accentCyan,
+        );
         await expectLater(tester, meetsGuideline(textContrastGuideline));
         await unmount(tester, c);
         handle.dispose();
@@ -86,6 +93,7 @@ void main() {
   }
 
   test('text tokens reach 4.5:1 on each background of their theme, on the selection highlight and on tints', () {
+    // The accent in the light theme is the exception, kept bright on purpose (the next test).
     double contrast(Color a, Color b) {
       final (la, lb) = (a.computeLuminance(), b.computeLuminance());
       return (max(la, lb) + 0.05) / (min(la, lb) + 0.05);
@@ -93,12 +101,13 @@ void main() {
 
     for (final accent in AppColors.accentPresets) {
       for (final t in [TeapodTokens.dark(accent), TeapodTokens.light(accent)]) {
+        final light = t.bg == AppColors.bgLight;
         for (final bg in [t.bg, t.bgElev, t.bgSunken]) {
-          for (final fg in [t.textMuted, t.accent, t.danger, t.warning]) {
+          for (final fg in [t.textMuted, if (!light) t.accent, t.danger, t.warning]) {
             expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: 'fg $fg on bg $bg');
           }
           // The logs level filter tints a selected tab in its own colour.
-          for (final fg in [t.text, t.textDim, t.accent, t.danger, t.warning]) {
+          for (final fg in [t.text, t.textDim, if (!light) t.accent, t.danger, t.warning]) {
             final tint = Color.alphaBlend(fg.withAlpha(TeapodTokens.tintAlpha), bg);
             expect(contrast(fg, tint), greaterThanOrEqualTo(4.5), reason: 'fg $fg on its tint over $bg');
           }
@@ -107,12 +116,20 @@ void main() {
           expect(contrast(t.danger, banner), greaterThanOrEqualTo(4.5), reason: 'danger on its banner over $bg');
           // A selected item: accentSoft over the background. textMuted isn't used there (textDim instead).
           final highlight = Color.alphaBlend(t.accentSoft, bg);
-          for (final fg in [t.text, t.textDim, t.accent]) {
+          for (final fg in [t.text, t.textDim, if (!light) t.accent]) {
             expect(contrast(fg, highlight), greaterThanOrEqualTo(4.5), reason: 'fg $fg on highlight $highlight');
           }
         }
       }
     }
+  });
+
+  test('the light theme keeps a bright accent bright: hue kept, darkened only to lightness 0.48', () {
+    final orange = HSLColor.fromColor(TeapodTokens.light(AppColors.accentOrange).accent);
+    final source = HSLColor.fromColor(AppColors.accentOrange);
+    expect(orange.hue, closeTo(source.hue, 1));
+    expect(orange.saturation, closeTo(source.saturation, 0.02));
+    expect(orange.lightness, closeTo(0.48, 0.01));
   });
 
   testWidgets('a row with onTap is announced as a button', (tester) async {

@@ -10,7 +10,6 @@ class _CfgHeaderStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalStr = total.toString().padLeft(2, '0');
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
@@ -37,10 +36,16 @@ class _CfgHeaderStrip extends StatelessWidget {
               else if (onPing != null)
                 TapTarget(
                   onTap: onPing,
-                  child: Text('ping', style: AppTheme.mono(size: 10, color: t.accent, letterSpacing: 1)),
+                  child: Text(
+                    context.l10n.configsPingAll,
+                    style: AppTheme.mono(size: 10, color: t.accent, letterSpacing: 1),
+                  ),
                 ),
               const SizedBox(width: 12),
-              Text('total [$totalStr]', style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1)),
+              Text(
+                context.l10n.configsCount(total),
+                style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
+              ),
             ],
           ),
         ],
@@ -70,64 +75,76 @@ class _CfgTitlePanel extends StatelessWidget {
     this.onExport,
   });
 
+  /// Below this width the five buttons leave the title too little room: they go under the subtitle.
+  static const _buttonsBelowWidth = 400.0;
+
   @override
   Widget build(BuildContext context) {
-    return HeroPanel(
-      t: t,
-      tagline: context.l10n.configsTagline,
-      title: 'CONFIGS',
-      subtitle: Text(
-        'subs · standalone · imported',
-        style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
-      ),
-      trailing: Row(
-        children: [
-          _IconBtn(
-            t: t,
-            icon: Icons.tune_rounded,
-            accent: false,
-            label: context.l10n.configsDisplaySettings,
-            onTap: onSettings,
-          ),
-          _IconBtn(
-            t: t,
-            icon: Icons.schedule_rounded,
-            accent: false,
-            label: context.l10n.configsSubSettings,
-            onTap: onSubSettings,
-          ),
-          _IconBtn(
-            t: t,
-            icon: Icons.ios_share_rounded,
-            accent: false,
-            label: context.l10n.configsExport,
-            onTap: onExport,
-          ),
-          if (isRefreshing)
-            SizedBox(
-              width: kMinInteractiveDimension,
-              height: kMinInteractiveDimension,
-              child: Center(
-                child: SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CircularProgressIndicator(color: t.textDim, strokeWidth: 1.2),
-                ),
-              ),
-            )
-          else
-            _IconBtn(
-              t: t,
-              icon: Icons.refresh_rounded,
-              accent: false,
-              label: context.l10n.configsRefreshSubs,
-              onTap: onRefreshAll,
-            ),
-          _IconBtn(t: t, icon: Icons.add_rounded, accent: true, label: context.l10n.configsAdd, onTap: onAdd),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final subtitle = Text(
+          context.l10n.configsSubtitle,
+          style: AppTheme.mono(size: 11, color: t.textDim, letterSpacing: 0.5),
+        );
+        final buttons = _buttons(context);
+        final below = constraints.maxWidth < _buttonsBelowWidth;
+        return HeroPanel(
+          t: t,
+          tagline: context.l10n.configsTagline,
+          title: context.l10n.configsTitle,
+          subtitle: below
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [subtitle, const SizedBox(height: 8), buttons],
+                )
+              : subtitle,
+          trailing: below ? null : buttons,
+        );
+      },
     );
   }
+
+  Widget _buttons(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _IconBtn(
+        t: t,
+        icon: Icons.tune_rounded,
+        accent: false,
+        label: context.l10n.configsDisplaySettings,
+        onTap: onSettings,
+      ),
+      _IconBtn(
+        t: t,
+        icon: Icons.schedule_rounded,
+        accent: false,
+        label: context.l10n.configsSubSettings,
+        onTap: onSubSettings,
+      ),
+      _IconBtn(t: t, icon: Icons.ios_share_rounded, accent: false, label: context.l10n.configsExport, onTap: onExport),
+      if (isRefreshing)
+        SizedBox(
+          width: kMinInteractiveDimension,
+          height: kMinInteractiveDimension,
+          child: Center(
+            child: SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(color: t.textDim, strokeWidth: 1.2),
+            ),
+          ),
+        )
+      else
+        _IconBtn(
+          t: t,
+          icon: Icons.refresh_rounded,
+          accent: false,
+          label: context.l10n.configsRefreshSubs,
+          onTap: onRefreshAll,
+        ),
+      _IconBtn(t: t, icon: Icons.add_rounded, accent: true, label: context.l10n.configsAdd, onTap: onAdd),
+    ],
+  );
 }
 
 class _IconBtn extends StatelessWidget {

@@ -7,6 +7,7 @@ import '../core/models/app_message.dart';
 import '../core/models/import_review.dart';
 import '../core/services/bundle_loader.dart';
 import '../core/services/deeplink_router.dart';
+import '../core/services/platform_service.dart';
 import '../core/services/profile_storage_service.dart';
 import '../core/services/settings_service.dart';
 import '../core/models/app_settings.dart';
@@ -91,6 +92,12 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     final legacy = await _legacy.migrated() ? null : await _legacy.load();
 
     if (profiles.isEmpty) {
+      // flutter_secure_storage's move of its v9 data stopped midway: this session reads the old store, where the
+      // profiles may already be gone. A default written now would land there and replace them when the next launch
+      // resumes the move — so nothing is written, the next launch loads them.
+      if (await ref.read(platformServiceProvider).secureStorageMigrationPending()) {
+        throw ReasonException(const AppMessage(MessageCode.storageMigrationPending));
+      }
       profiles = [Profile.initial(legacy ?? const AppSettings())];
       await _storage.saveProfiles(profiles);
       await _storage.saveActiveProfileId('default');
@@ -134,7 +141,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
 
   /// Applies the profile's settings and its remembered server; false — nothing to switch. The selection is restored
   /// inside the queue: the next switch must see this profile's server, not the previous one's. With the VPN following
-  /// — `VpnNotifier.switchProfile` (this provider can't read the VPN one: that one depends on the settings, which
+  /// — `VpnSwitcher.switchProfile` (this provider can't read the VPN one: that one depends on the settings, which
   /// derive from this one).
   Future<bool> switchProfile(String id) => _serial(() async {
     final target = await _switch(id);
@@ -226,24 +233,27 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
   );
 
   /// Adds [bundle]'s profile (and its connections); returns its id. Switching to it is the caller's
-  /// (`VpnNotifier.switchProfile`).
+  /// (`VpnSwitcher.switchProfile`).
   Future<String?> importBundle(ProfileBundle bundle, {bool makeReadonly = false, String? sourceUrl}) async {
     if (_current == null) return null;
 
-    final local = (await _loaded()).activeSettings;
     final newId = 'profile_${DateTime.now().millisecondsSinceEpoch}';
-    final profile = Profile(
-      id: newId,
-      name: bundle.profile.name,
-      isDefault: false,
-      readonly: makeReadonly,
-      settings: _keepLocalSecurity(bundle.profile.settings, local),
-      createdAt: DateTime.now(),
-      sourceUrl: sourceUrl ?? bundle.sourceUrl,
-      lastFetchedAt: sourceUrl != null ? DateTime.now() : bundle.profile.lastFetchedAt,
+    // The local fields are read inside the queue: a settings write queued before this one is already in.
+    await _update(
+      (current) => [
+        ...current.profiles,
+        Profile(
+          id: newId,
+          name: bundle.profile.name,
+          isDefault: false,
+          readonly: makeReadonly,
+          settings: _keepLocalSecurity(bundle.profile.settings, current.activeSettings),
+          createdAt: DateTime.now(),
+          sourceUrl: sourceUrl ?? bundle.sourceUrl,
+          lastFetchedAt: sourceUrl != null ? DateTime.now() : bundle.profile.lastFetchedAt,
+        ),
+      ],
     );
-
-    await _update((current) => [...current.profiles, profile]);
 
     if (bundle.hasConnections) {
       await ref
@@ -262,7 +272,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
 
   /// A foreign profile doesn't touch fields that expose the tunnel: SOCKS (port,
   /// credentials — an open proxy on localhost), proxy-only (traffic bypassing the VPN), heartbeat
-  /// probe URL (sees the server IP), HWID, automation and the geodata sources (routing decisions come from them).
+  /// probe URL (sees the server IP), HWID, automation, the geodata sources (routing decisions come from them) and
+  /// pings while connected (they show the network the server list).
   static AppSettings _keepLocalSecurity(AppSettings imported, AppSettings local) => imported.copyWith(
     socksPort: local.socksPort,
     randomPort: local.randomPort,
@@ -275,6 +286,7 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
     heartbeat: imported.heartbeat.copyWith(target: local.heartbeat.target, customUrl: local.heartbeat.customUrl),
     geoipUrl: local.geoipUrl,
     geositeUrl: local.geositeUrl,
+    pingWhileConnected: local.pingWhileConnected,
   );
 
   /// Downloads the profile from [url] and applies it. When it changes traffic settings or adds subscriptions,
@@ -335,4 +347,8 @@ class ProfileNotifier extends AsyncNotifier<ProfileState> {
   }
 }
 
-final profileProvider = AsyncNotifierProvider<ProfileNotifier, ProfileState>(ProfileNotifier.new);
+final profileProvider = AsyncNotifierProvider<ProfileNotifier, ProfileState>(
+  ProfileNotifier.new,
+  // An unfinished secure-storage migration lasts the whole launch: retrying only asks native again.
+  retry: (count, error) => error is ReasonException ? null : ProviderContainer.defaultRetry(count, error),
+);

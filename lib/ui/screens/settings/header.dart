@@ -25,7 +25,7 @@ class _SetHeaderStrip extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            'sys.state [${locked ? 'locked' : 'open'}]',
+            locked ? context.l10n.settingsStateLocked : context.l10n.settingsStateOpen,
             style: AppTheme.mono(size: 10, color: t.textMuted, letterSpacing: 1),
           ),
         ],
@@ -76,7 +76,7 @@ class _SetHeroPanel extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        locked ? 'LOCKED' : 'CONFIG',
+                        locked ? context.l10n.settingsTitleLocked : context.l10n.settingsTitle,
                         style: AppTheme.sans(
                           size: 30,
                           weight: FontWeight.w500,

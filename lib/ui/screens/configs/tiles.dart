@@ -78,7 +78,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('[ no configs ]', style: AppTheme.mono(size: 14, color: t.textMuted, letterSpacing: 1)),
+          Text(context.l10n.configsNone, style: AppTheme.mono(size: 14, color: t.textMuted, letterSpacing: 1)),
           const SizedBox(height: 20),
           Text(
             context.l10n.configsEmpty,
@@ -91,7 +91,7 @@ class _EmptyState extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               color: t.accent,
-              child: Text('+ ADD CONFIG', style: AppTheme.mono(size: 11, color: t.bg, letterSpacing: 1)),
+              child: Text('+ ${context.l10n.addTitle}', style: AppTheme.mono(size: 11, color: t.bg, letterSpacing: 1)),
             ),
           ),
         ],

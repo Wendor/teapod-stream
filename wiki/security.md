@@ -22,43 +22,62 @@ says how, and what counts.
 | Traffic leaks during reconnect | TUN is kept as a sink during reconnects and hot switches; kill switch keeps it after a failure |
 | QUIC leaking when blocked | answered locally with ICMP in tun2socks, never routed `direct` |
 | A leaked or weak signing key lets someone ship an "update" | releases are signed with a dedicated RSA-4096 release key through v3 key rotation from the original debug key (the lineage in `.github/signing/`), CI checks both certificates before publishing ([CI](components/ci.md#signing)) |
+| The stored core config (server credentials) is read from `filesDir` | `QuickConnectStore` encrypts the config, its parameters and the tile name with AES-256-GCM under a non-exportable Android Keystore key (`KeystoreCipher`), the file name as associated data; a file that doesn't decrypt (a lost key, a swapped file, a damaged marker) reads as nothing saved and is removed, while any other Keystore error keeps it; a plain file of an older version (UTF-8 text, valid JSON for the config and its params) is stored encrypted on its first read ([android_native](components/android_native.md)) |
 | Backups / device transfer copy secrets | `allowBackup=false`, `dataExtractionRules` exclude everything |
 | Browsing history on disk | core access logs only at `debug`; sing-box `info` mapped to `warn` |
 | A shared log reveals servers or credentials | "share" on the logs screen sends a masked copy (`ShareService.shareLog`, `maskLog` in `log_service.dart`): hosts, UUIDs, passwords and share links of saved configs, subscription URLs and hosts, SOCKS credentials, any UUID, `user=`/`pass=`-like values and public IPv4/IPv6 become `<hidden>` / `<uuid>` / `<ip>`; loopback, private and link-local addresses stay. One copy, `teapod_log.txt` in the cache dir, overwritten on every export. The prefix-proxy line doesn't name the server |
 | Subscription providers match one device across services by HWID | `X-Hwid` is derived per subscription host (HMAC-SHA256 under ANDROID_ID); only subscriptions added before that keep the raw id ([services](components/services.md#hwid)) |
 | Self-signed subscription servers | explicit user confirmation showing the SHA-256 fingerprint; the retry trusts only the certificate shown, only for the subscription host (TOFU pin) |
-| A corrupted or swapped geoip/geosite download changes routing | each file is checked against the `.sha256sum` its source publishes; a mismatch keeps both old files ([geo](components/geo_provider.md)). A source without sums (custom URL) is not checked |
+| A corrupted or swapped geoip/geosite download changes routing | each file is checked against the `.sha256sum` its source publishes; a source without sums (custom URL) is checked against the SHA-256 the user trusted for it, shown before the first install and again whenever the files change; a mismatch or an untrusted file keeps both old files ([geo](components/geo_provider.md)) |
 | A hashing bug weakens the certificate pin, the HWID or the geodata check | SHA-256 and HMAC-SHA256 live in one file, `lib/core/crypto/sha256.dart` (no dependency), tested against the FIPS 180-4 and RFC 4231 vectors (including a key longer than the block) |
-| A third-party action's moved tag runs in CI with the release signing secrets | every direct `uses:` in `.github/` names a commit SHA with its release tag in a comment; the monthly update check reports newer releases, bumped by hand ([CI](components/ci.md)). Actions those call by tag are not covered: `subosito/flutter-action` with `cache: true` runs `actions/cache@v5` in the signing job |
+| A third-party action's moved tag runs in CI with the release signing secrets | every `uses:` in `.github/` names a commit SHA with its release tag in a comment, and no action used there nests another one by tag (Flutter is installed by the local `.github/actions/flutter` from the release archive, checked by its published SHA-256); the monthly update check reports newer releases, bumped by hand ([CI](components/ci.md)) |
 
 ## Accepted risks
 
 - **Loopback SOCKS fingerprint.** A password-protected SOCKS on localhost answers `05 FF`: a scanner sees "a proxy
-  on loopback". The Rust core keeps its SOCKS inbound only for heartbeat and the IP check.
-- **Direct pings.** Pinging configs (ICMP + TCP) goes outside the tunnel, so the provider sees the server list.
-- **`xray_config.json`** with server credentials stays in `filesDir` between sessions (needed by the tile and
-  auto-start). `filesDir` is process-private and excluded from backups.
+  on loopback" (random port and credentials per session). Kept by decision: besides tun2socks (xray Go, sing-box) it
+  carries the app's own requests through the tunnel (`TunnelSocks`: subscriptions, geodata, updates, bundles, the IP
+  lookup — the app is excluded from TUN, so these go through SOCKS; subscriptions, geodata and bundles retry directly
+  when the tunnel fails, update checks and the IP lookup don't) and the default heartbeat probe, for every core
+  (xray-rust reads TUN itself and keeps it only for those). An in-process path for TUN alone (xray's `core.Dial`,
+  sing-box's own TUN inbound) would leave the listener in place, so it wouldn't change what a scanner sees.
+- **Direct pings.** Pinging configs (ICMP + TCP) goes outside the tunnel (the app is excluded from it), so the network
+  sees the server list. With the VPN down that is the accepted cost of pinging; while it is up (connecting, connected,
+  the kill switch holding traffic, or a state native hasn't reported yet) `PingNotifier` starts no ping unless the user
+  turned on *Ping servers while connected* (`pingWhileConnected`, off by default) — the configs screen's ping button
+  then says why. The check is made once, when a batch starts: if the VPN comes up meanwhile the accepted batch still
+  runs, including probes native has queued (eight run at a time), so on a long list some leave after the VPN is up.
+  Pinging through the tunnel would measure the path from the current server to each one, not the latency a server
+  is picked by, and would mix with the direct results the subscription's auto mode compares.
 
 ## Data classification and storage
 
 | Data | Storage | Class |
 |---|---|---|
-| Configs (`password`, `uuid`, keys, `rawUri`), subscription URLs, profiles, pins, active ids | flutter_secure_storage via `StorageSecureService` (AES-GCM, key wrapped by a Keystore RSA key): `vpn_configs_v2`, `subscriptions_v2`, `profiles_v1`, `pinned_refs_v1`, `active_*_v2` | SECRET |
+| Configs (`password`, `uuid`, keys, `rawUri`), subscription URLs, profiles, pinned configs, active ids | flutter_secure_storage via `StorageSecureService` (AES-GCM, key wrapped by a Keystore RSA key): `vpn_configs_v2`, `subscriptions_v2`, `profiles_v1`, `pinned_refs_v1`, `active_*_v2` | SECRET |
 | SOCKS user / password | in the profile's settings (encrypted); `socks_user_v2`, `socks_password_v2` (encrypted) only read by the settings migration | SENSITIVE |
 | HWID cache | `cached_device_id`, `cached_device_info` (encrypted) | SENSITIVE |
 | Settings (ports, DNS, split tunneling, kill switch, …) | in the active profile (`profiles_v1`, encrypted); `auto_start_on_boot` and `automation_enabled` mirrored to SharedPreferences for native code; the per-key SharedPreferences of before are only read by the migration | PUBLIC |
-| Core config | `filesDir/xray_config.json` through `QuickConnectStore`; carries the session's SOCKS login, the only place a quick start reads it from (a manual login is also kept in the profile settings) | SECRET, process-private |
-| Quick-reconnect parameters | `filesDir/last_connection_meta.json` (no SOCKS credentials), `tile_config_name.txt` (the config name the tile shows), `user_disconnected.flag` — all through `QuickConnectStore` | SENSITIVE, process-private |
+| Geodata pins (custom source URL → the SHA-256 the user trusted) | SharedPreferences `geo_pins` (app-private: whoever can write it can write the geodata files in `filesDir` too) | PUBLIC |
+| Core config | `filesDir/xray_config.json` through `QuickConnectStore`, encrypted (Keystore AES-GCM); carries the session's SOCKS login, the only place a quick start reads it from (a manual login is also kept in the profile settings) | SECRET, process-private |
+| Quick-reconnect parameters | `filesDir/last_connection_meta.json` (no SOCKS credentials), `tile_config_name.txt` (the config name the tile shows) — both encrypted like the config — and `user_disconnected.flag`, all through `QuickConnectStore` | SENSITIVE, process-private |
 | Logs | `filesDir/vpn_log.txt` (+ `.prev`) | SENSITIVE: core warnings and errors carry server and destination addresses, `debug` adds access lines; masked on export |
 | Exported log | `cacheDir/teapod_log.txt` | masked, overwritten by the next export |
 
 flutter_secure_storage moves data written by its v9 (EncryptedSharedPreferences) to its own cipher key by key on
-first access. If that fails before any key moved, reads fail for that launch and the migration runs again on the next
-one. `StorageSecureService.androidOptions` (shared by every instance) sets `resetOnError: false` (the plugin's default
+first access, and sets its "migrated" flag only after the last key, so an interrupted move resumes on the next launch.
+`StorageSecureService.androidOptions` (shared by every instance) sets `resetOnError: false` (the plugin's default
 deletes the key on a read error, all keys on a `readAll` error) and leaves `migrateWithBackup` off (that path never
-migrates v9 data and reads a v9-only store as empty). Accepted risk: there is no progress marker, so a migration that
-stops after some keys moved (an error, or the process killed in those milliseconds of the first launch) leaves the keys
-not yet moved reading as missing (`null`).
+migrates v9 data and reads a v9-only store as empty). A move that fails midway makes the plugin read the old store for
+that launch, where the keys already moved read as missing: a write then would land in the old store and replace the
+moved value when the move resumes. Guard: native's `secureStorageMigrationPending` (`SecureStorageMigration.kt`: the
+flag unset and entries with v9's encrypted names left in the plugin's file) — while it is true `ProfileNotifier`
+doesn't write a default profile over missing ones but fails the load with `storageMigrationPending` ("restart the
+app"); the subscription auto-refresh at startup and on resume (`ConfigNotifier.refreshStaleIfDue`) skips that
+launch, as it could save a config list read short; the user's own edits of configs and subscriptions still go through.
+Accepted risk: the plugin persists each moved key
+with `apply()` to two files, so a process killed in those milliseconds of the first launch can lose a key (only the
+plugin can fix that).
 
 ## Rules for contributors
 

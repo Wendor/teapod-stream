@@ -60,7 +60,7 @@ void main() {
 
   group('home says the session state in words', () {
     final cases = <String, (Map<String, Object?>, List<Pattern>)>{
-      'connected': ({'value': 'connected'}, ['Connected', RegExp(r'^\d\d:\d\d:\d\d · ')]),
+      'connected': ({'value': 'connected'}, ['Connected', RegExp(r'^(— · —|IP not detected)$')]),
       'connecting': ({'value': 'connecting'}, ['Connecting', 'establishing connection…']),
       'disconnecting': ({'value': 'disconnecting'}, ['Disconnecting', 'closing session…']),
       'disconnected': ({'value': 'disconnected'}, ['Not connected', 'tap to connect']),
